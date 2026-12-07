@@ -990,7 +990,7 @@
     const un = $('fpUser').value.trim(), code = $('fpCode').value.trim(), n1 = $('fpNew').value, n2 = $('fpNew2').value;
     fpMsg();
     if (!/^\d{6}$/.test(code)) { fpMsg('Enter the 6-digit code · أدخل الرمز المكوّن من 6 أرقام'); return; }
-    if (n1.length < 8) { fpMsg('Password must be at least 8 characters · كلمة المرور 8 أحرف على الأقل'); return; }
+    if (n1.length < 4) { fpMsg('Password must be at least 4 characters · كلمة المرور 8 أحرف على الأقل'); return; }
     if (n1 !== n2) { fpMsg('The new passwords do not match · كلمتا المرور غير متطابقتين'); return; }
     $('fpDone').disabled = true;
     try {
