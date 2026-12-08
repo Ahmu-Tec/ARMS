@@ -7,7 +7,7 @@
 <title>Academic Records Management System (ARMS)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Poppins:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Poppins:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Poppins:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&family=Cairo:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Poppins:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&family=Cairo:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap"></noscript>
 <style>
   :root {
     --green:#0b6b36; --green-d:#074d26; --green-l:#e6f4ec; --green-m:#17a64a;
@@ -539,6 +539,92 @@
     .layout .side { order:1; }
     .layout #status { order:2; } .layout #editor { order:3; } .layout #output { order:4; }
   }
+
+/* ================= v5 additions ================= */
+:root{--f-en:"Nunito","Poppins","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;}
+body{font-family:var(--f-en);background:radial-gradient(1100px 520px at 8% -10%,#cfe0f7 0%,transparent 62%),radial-gradient(900px 420px at 100% 0%,#d6f1de 0%,transparent 60%),#eef3fb;}
+button,input,select,textarea{font-family:inherit;}
+h1,h2,h3{font-family:"Poppins",var(--f-en);}
+/* nav */
+.topnav{gap:8px;padding-block:10px;background:linear-gradient(180deg,#fff,#f1f6ff);align-items:center;border-bottom:2px solid #cfdcf3;}
+.topnav button[hidden]{display:none!important;}
+.topnav button[data-pg]{--c:#0b6b36;--t:#e6f4ec;border:2px solid var(--c);background:var(--t);color:var(--c);border-radius:999px;padding:9px 18px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.06);transition:.15s;}
+.topnav button[data-pg="register"]{--c:#b36b00;--t:#fff3df;}
+.topnav button[data-pg="former"]{--c:#2f5fb3;--t:#e8f0fd;}
+.topnav button[data-pg="current"]{--c:#0b6b36;--t:#e6f4ec;}
+.topnav button[data-pg="incomplete"]{--c:#c2410c;--t:#ffeee3;}
+.topnav button[data-pg="setup"]{--c:#6d3fc0;--t:#f0e8fd;}
+.topnav button[data-pg="users"]{--c:#0e7490;--t:#e0f5fa;}
+.topnav button[data-pg="settings"]{--c:#475569;--t:#eceff3;}
+.topnav button[data-pg]:hover,.topnav button[data-pg].on{background:var(--c);color:#fff;border-color:var(--c);}
+.topnav button[data-pg]:hover{transform:translateY(-1px);}
+.topnav button[data-pg].on{box-shadow:0 4px 12px rgba(0,0,0,.25);}
+.burger{display:none;}
+@media (max-width:980px){
+  .topnav{flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;overflow:visible;white-space:normal;}
+  .burger{display:inline-flex;align-items:center;gap:10px;border:2px solid #0b6b36;background:#fff;color:#0b6b36;border-radius:12px;padding:8px 16px;font-weight:800;font-size:15px;}
+  .topnav button[data-pg]{display:none;width:min(80vw,320px);justify-content:flex-start;text-align:left;border-radius:14px;flex:none;}
+  .topnav.open button[data-pg]:not([hidden]){display:flex;gap:8px;}
+  .topnav.open{box-shadow:0 12px 24px rgba(20,60,40,.18);}
+  /* current / former students: full width */
+  .layout.pg.on{align-items:stretch!important;}
+  .layout .side,.layout .panel{width:100%;max-width:none;}
+  .list{max-height:62vh!important;min-height:240px;}
+}
+/* welcome page: colours of the building (green / sky blue / white) and bigger text */
+#loginView.login{background:radial-gradient(800px 420px at 12% 8%,rgba(255,255,255,.28),transparent 60%),radial-gradient(900px 520px at 100% 100%,rgba(185,205,238,.7),transparent 60%),linear-gradient(160deg,#0c7d38 0%,#17a64a 48%,#5f8bc9 100%);}
+.lp-hero .hlogo{width:clamp(80px,17vh,150px)!important;height:clamp(80px,17vh,150px)!important;}
+.wel-ar{font-size:clamp(52px,min(13vw,15vh),120px)!important;color:#fff3c4;text-shadow:0 3px 0 #8d6618,0 8px 28px rgba(0,0,0,.35);}
+.wel-en{font-size:clamp(38px,min(9.5vw,10.5vh),84px)!important;text-shadow:0 4px 18px rgba(0,0,0,.35);}
+.col-ar{font-size:clamp(24px,min(5.4vw,5vh),44px)!important;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.3);}
+.col-en{font-size:clamp(16px,min(3.6vw,3.2vh),26px)!important;opacity:1;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.3);}
+.sys-en{font-size:clamp(17px,min(4vw,3.6vh),30px)!important;font-weight:700;}
+.sys-ar{font-size:clamp(16px,min(3.6vw,3.2vh),26px)!important;font-weight:700;color:#fff;}
+.lp-hero .clock{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);max-width:440px;}
+/* letterhead: 2 lines, higher */
+.head{align-items:start;padding-bottom:1.8mm;}
+.head .en,.head .ar{margin-top:-0.8mm;}
+.head .en .l1,.head .ar .l1{display:block;white-space:nowrap;}
+.head .en .l2{display:block;white-space:nowrap;font-size:.74em;line-height:1.25;}
+.head .ar .l2{display:block;white-space:nowrap;font-size:.86em;line-height:1.3;}
+/* certificate: rows aligned (English | Arabic) */
+.cbody2{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 10mm 1fr;grid-template-rows:auto auto auto auto auto;column-gap:5mm;align-content:space-evenly;align-items:center;padding:3mm 0 1mm;position:relative;z-index:1;}
+.cbody2 .div{grid-column:2;grid-row:1 / span 5;align-self:stretch;justify-self:center;width:0;border-left:0.5mm solid var(--gold);border-right:0.5mm solid var(--green);position:relative;}
+.cbody2 .div::after{content:"◆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--gold);background:#fffefa;font-size:12pt;padding:2mm 0;}
+.cbody2 .e{grid-column:1;text-align:center;font-size:15.5pt;line-height:1.6;}
+.cbody2 .a{grid-column:3;text-align:center;direction:rtl;font-size:21pt;line-height:1.5;}
+.cbody2 .r1{grid-row:1}.cbody2 .r2{grid-row:2}.cbody2 .r3{grid-row:3}.cbody2 .r4{grid-row:4}.cbody2 .r5{grid-row:5}
+.cbody2 h2{margin:0;}
+.cbody2 .a h2{padding-top:1mm;}
+.cbody2 .cname{height:14mm;display:flex;align-items:center;justify-content:center;margin:0;}
+.cbody2 .e .cname{font-size:23pt;}.cbody2 .a .cname{font-size:29pt;padding-top:1.5mm;}
+.cbody2 .gr{display:flex;align-items:center;justify-content:center;gap:4mm;white-space:nowrap;}
+.cbody2 .grade-pill{display:inline-flex;align-items:center;justify-content:center;height:11mm;padding:0 9mm;margin:0;line-height:1;}
+.cbody2 .e .grade-pill{font-size:18pt;}.cbody2 .a .grade-pill{font-size:23pt;padding-top:1.6mm;}
+/* transcript: Arabic course title column */
+.sem col.c0{width:4.5%}.sem col.c1{width:25%}.sem col.c2{width:13%}.sem col.c3{width:6.5%}.sem col.c4{width:8%}.sem col.c5{width:9.5%}.sem col.c6{width:10.5%}.sem col.c7{width:23%}
+.sem table.dip5 col.c0{width:5%}.sem table.dip5 col.c1{width:31%}.sem table.dip5 col.c2{width:13%}.sem table.dip5 col.c4{width:11%}.sem table.dip5 col.c5{width:19%}.sem table.dip5 col.c7{width:21%}
+.sem td.t{font-size:8.8pt;}
+.sem td.ar{font-size:9.6pt;line-height:1.15;direction:rtl;text-align:center;padding:0.2mm 0.8mm;}
+.sem th.ar{font-size:8pt;text-transform:none;}
+.sems.l2{grid-template-columns:1fr 1fr;grid-template-rows:1fr;}
+/* incomplete table + crosshair */
+.ic-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;max-height:68vh;margin-bottom:16px;}
+table.ic{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;}
+table.ic th{position:sticky;top:0;background:#0b6b36;color:#fff;padding:9px 10px;z-index:2;white-space:nowrap;}
+table.ic td{padding:8px 10px;border-bottom:1px solid #e4ece7;border-right:1px solid #eef3ef;cursor:pointer;white-space:nowrap;}
+table.ic td.n{text-align:center;color:#64748b;}
+table.ic td.bad{color:#b42318;font-weight:800;text-align:center;}
+table.ic td.ok{color:#17803d;text-align:center;}
+table.ic td.hl{background:#fff3c4!important;}
+table.ic th.hl{background:#b8892a;}
+table.ic td.hx{background:#ffd54f!important;box-shadow:inset 0 0 0 2px #b8892a;}
+table.ic td.pin{background:#d7e6ff!important;}
+table.ic th.pin{background:#2f5fb3;}
+table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed8;}
+.ic-detail{background:#fff8e1;border:1px solid #e9d28a;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;}
+.up-box{border:2px dashed #2f5fb3;background:#f2f7ff;border-radius:14px;padding:14px;margin-top:14px;}
+.up-log{font-size:13px;max-height:180px;overflow:auto;margin-top:8px;color:#b42318;}
 </style>
 </head>
 <body class="lang-en">
@@ -619,9 +705,11 @@
   <div class="who"><div><b id="whoName"></b><small id="whoRole"></small></div><button id="btnPw" type="button" title="Change password · تغيير كلمة المرور">🔑</button><button id="btnOut" type="button">⎋ Logout <span class="arx">خروج</span></button></div>
 </header>
 <nav class="topnav no-print" id="topnav">
+  <button type="button" class="burger" id="navBurger">☰ <span id="navBurgerLbl">Menu</span> <span class="arx">القائمة</span></button>
   <button data-pg="register" hidden>🗂 Register <span class="arx">التسجيل</span></button>
   <button data-pg="former">🎓 Former Students <span class="arx">الطلاب السابقون</span></button>
   <button data-pg="current">📗 Current Students <span class="arx">الطلاب الحاليون</span></button>
+  <button data-pg="incomplete" hidden>⏳ Incomplete <span class="arx">غير مكتمل</span></button>
   <button data-pg="setup" hidden>📝 Records Setup <span class="arx">إعداد السجلات</span></button>
   <button data-pg="users">👥 Users <span class="arx">المستخدمون</span></button>
   <button data-pg="settings">⚙ Settings <span class="arx">الإعدادات</span></button>
@@ -635,6 +723,8 @@
     <div class="note">User IDs are created automatically: <b>ARMS01, ARMS02, ARMS03 …</b> A welcome email with the User ID, password and system link is sent to the user's email.<br><span class="arx">يتم إنشاء رقم المستخدم تلقائيًا: ARMS01، ARMS02، ARMS03 … وتصل المستخدم رسالة ترحيب على بريده تتضمن رقم المستخدم وكلمة المرور ورابط النظام.</span></div>
     <div class="tbwrap" id="uTable">…</div></div>
 </div></div>
+
+<div id="pgIncomplete" class="pg no-print"><div class="wrap"></div></div>
 
 <div id="pgSetup" class="pg no-print"><div class="wrap su" id="suBody"></div></div>
 
@@ -666,6 +756,9 @@
       <button class="btn" id="btnTranscript">📄 Transcript</button>
       <button class="btn" id="btnCertificate">🎓 Certificate</button>
       <button class="btn ghost" id="btnBoth">📑 Both</button>
+      <button class="btn ghost" id="btnLand" title="Transcript on landscape pages · السجل بوضع أفقي">↔ Landscape</button>
+      <button class="btn ghost" id="btnGrade">📊 Grade report <span class="arx">تقرير الدرجات</span></button>
+      <button class="btn gold" id="btnPaste">📋 Paste grades <span class="arx">لصق الدرجات</span></button>
       <button class="btn gold" id="btnEdit">✏️ Enter grades <span class="arx">إدخال الدرجات</span></button>
       <button class="btn ghost" id="btnHist" hidden>📜 History <span class="arx">السجل</span></button>
       <span class="sp"></span>
@@ -908,20 +1001,29 @@
     $('appView').hidden = true; $('loginView').hidden = false; document.body.classList.add('is-login'); $('lgErr').textContent = msg || ''; $('lgPass').value = '';
     document.title = 'Academic Records Management System (ARMS)'; setLoginMode(!!msg); closeModal();
   }
-  function forceLogout(msg) { TOKEN = ''; ss.set('acms_t', ''); ME = null; showLogin(msg || ''); }
+  function forceLogout(msg) { clearTimeout(IDLE_T); TOKEN = ''; ss.set('acms_t', ''); ME = null; showLogin(msg || ''); }
+  /* automatic logout after 5 minutes without any activity */
+  let IDLE_T = null; const IDLE_MS = 5 * 60 * 1000;
+  function idleReset() {
+    clearTimeout(IDLE_T); if (!ME) return;
+    IDLE_T = setTimeout(async () => { if (!ME) return; try { await call('logout'); } catch (e) {} forceLogout('You were logged out after 5 minutes of inactivity · تم تسجيل الخروج بعد 5 دقائق من عدم النشاط'); }, IDLE_MS);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click', 'wheel'].forEach(ev => window.addEventListener(ev, idleReset, { passive: true, capture: true }));
   function firstPg() { const p = k => ME.role === 'super' || ME.perms.includes(k); return p('viewCurrent') ? 'current' : p('viewFormer') ? 'former' : ME.role === 'super' ? 'users' : p('register') ? 'register' : p('editConfig') ? 'setup' : 'current'; }
   async function enter(data) {
     ME = data.user; SETTINGS = data.settings || SETTINGS; HJ.adj = SETTINGS.hijriAdjust || 0;
     $('whoName').textContent = ME.name; $('whoRole').textContent = roleLbl(ME) + ' · ' + ME.username;
     const p = k => ME.role === 'super' || ME.perms.includes(k);
     $('btnTranscript').hidden = !p('transcript'); $('btnCertificate').hidden = !p('certificate');
-    $('btnBoth').hidden = !(p('transcript') && p('certificate')); $('btnEdit').hidden = !p('editGrades');
+    $('btnBoth').hidden = !(p('transcript') && p('certificate')); $('btnEdit').hidden = !p('editGrades'); $('btnPaste').hidden = !p('editGrades'); $('btnGrade').hidden = !p('transcript');
     $('btnHist').hidden = ME.role !== 'super';
     document.body.classList.toggle('noedit', !p('editGrades'));
     const nav = k => document.querySelector(`#topnav [data-pg="${k}"]`);
     nav('former').hidden = !p('viewFormer'); nav('current').hidden = !p('viewCurrent');
     nav('users').hidden = nav('settings').hidden = ME.role !== 'super';
     nav('setup').hidden = !p('editConfig'); nav('register').hidden = !p('register');
+    nav('incomplete').hidden = !(p('viewCurrent') || p('viewFormer'));
+    idleReset();
     try { SHEETS_ALL = await call('sheets'); } catch (e) { SHEETS_ALL = []; }
     $('loginView').hidden = true; $('appView').hidden = false; document.body.classList.remove('is-login'); document.title = 'ARMS – Awolia College';
     go(firstPg());
@@ -990,7 +1092,7 @@
     const un = $('fpUser').value.trim(), code = $('fpCode').value.trim(), n1 = $('fpNew').value, n2 = $('fpNew2').value;
     fpMsg();
     if (!/^\d{6}$/.test(code)) { fpMsg('Enter the 6-digit code · أدخل الرمز المكوّن من 6 أرقام'); return; }
-    if (n1.length < 4) { fpMsg('Password must be at least 4 characters · كلمة المرور 8 أحرف على الأقل'); return; }
+    if (n1.length < 8) { fpMsg('Password must be at least 8 characters · كلمة المرور 8 أحرف على الأقل'); return; }
     if (n1 !== n2) { fpMsg('The new passwords do not match · كلمتا المرور غير متطابقتين'); return; }
     $('fpDone').disabled = true;
     try {
@@ -1032,6 +1134,9 @@
   const logEvt = (action, detail) => { try { call('log_event', { sid: SHEET_ID, event: action, detail: detail || '' }).catch(() => {}); } catch (e) {} };
   const idsText = ids => ids.slice(0, 10).join(', ') + (ids.length > 10 ? ' … (+' + (ids.length - 10) + ')' : '') + ' — ' + ids.length + ' student(s)';
   let LAST_OUT = null;
+  let GR_SEL = null;   // semesters of the Grade report (null = normal transcript)
+  let LAND = ss.get('arms_land') === '1', AUTO_LAND = false;   // LAND = forced by the button; AUTO_LAND = chosen automatically when portrait does not fit
+  const isLand = () => LAND || AUTO_LAND;
 
   /* ---------- navigation ---------- */
   function go(pg) {
@@ -1045,8 +1150,58 @@
     else if (pg === 'users') renderUsers();
     else if (pg === 'settings') renderSettings(SET_TAB);
     else if (pg === 'setup') renderSetup();
+    else if (pg === 'incomplete') renderIncomplete();
+    $('topnav').classList.remove('open');
+    const cb = document.querySelector('#topnav button[data-pg].on'); if (cb && $('navBurgerLbl')) $('navBurgerLbl').textContent = cb.textContent.replace(/[\u0600-\u06FF]+/g, '').trim();
   }
+  $('navBurger').onclick = () => $('topnav').classList.toggle('open');
   $('topnav').onclick = e => { const b = e.target.closest('button[data-pg]'); if (b) go(b.dataset.pg); };
+
+
+  /* ================= INCOMPLETE RESULTS ================= */
+  const IC = { type: 'diploma_regular', sid: 'all', data: null };
+  const IC_TYPES = [['diploma_regular', 'Diploma (R) · دبلوم نظامي'], ['diploma_extension', 'Diploma (W) · دبلوم عن بُعد'], ['degree', 'Degree (R) · بكلاريوس نظامي']];
+  async function renderIncomplete() {
+    const host = $('pgIncomplete').querySelector('.wrap');
+    host.innerHTML = `<div class="card"><h2>⏳ Incomplete results <span class="arx">النتائج غير المكتملة</span></h2>
+      <div class="rg-grid"><div class="fld"><label>Program <span class="arx">البرنامج</span></label><select id="icType">${IC_TYPES.map(t => `<option value="${t[0]}" ${t[0] === IC.type ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
+        <div class="fld"><label>Admission year <span class="arx">سنة القبول</span></label><select id="icSheet"><option value="all">All · الكل</option></select></div></div>
+      <div class="note">Each number = courses of that semester with no mark (blank or NG). Hover or tap a cell to highlight its row and column; tap shows the course names. · الرقم = عدد المقررات بلا درجة.</div>
+      <div id="icBody">Loading… · جارٍ التحميل…</div></div>`;
+    $('icType').onchange = () => { IC.type = $('icType').value; IC.sid = 'all'; renderIncomplete(); };
+    $('icSheet').onchange = () => { IC.sid = $('icSheet').value; icDraw(); };
+    try { IC.data = await call('incomplete', { type: IC.type }); } catch (e) { $('icBody').textContent = e.message; return; }
+    $('icSheet').innerHTML = '<option value="all">All · الكل</option>' + IC.data.map(s => `<option value="${esc(s.id)}" ${s.id === IC.sid ? 'selected' : ''}>${esc(s.label)}</option>`).join('');
+    icDraw();
+  }
+  function icDraw() {
+    const list = IC.data.filter(s => IC.sid === 'all' || s.id === IC.sid);
+    if (!list.length) { $('icBody').innerHTML = '<div class="note">No spreadsheet of this program. · لا يوجد جدول لهذا البرنامج.</div>'; return; }
+    $('icBody').innerHTML = '<div id="icDetail"></div>' + list.map(s => {
+      const cols = Array.from({ length: s.semCount }, (_, i) => `<th>Semester ${i + 1}</th>`).join('');
+      const body = s.students.map((st, i) => `<tr><td class="n">${i + 1}</td><td>${esc(st.name)}</td><td class="n">${esc(st.id)}</td>` +
+        st.sems.map((x, si) => x.length ? `<td class="bad" data-d="${esc(st.name)} — Semester ${si + 1}: ${esc(x.join(' · '))}">${x.length}</td>` : '<td class="ok">✓</td>').join('') +
+        `<td class="bad">${st.sems.reduce((a, x) => a + x.length, 0)}</td></tr>`).join('');
+      return `<h3>${esc(s.label)} — ${s.students.length} student(s) with incomplete results · طلاب بنتائج ناقصة</h3><div class="ic-wrap"><table class="ic"><thead><tr><th>#</th><th>Name · الاسم</th><th>ID</th>${cols}<th>Total</th></tr></thead><tbody>${body || '<tr><td colspan="' + (s.semCount + 4) + '" class="ok">All complete ✓ · الكل مكتمل</td></tr>'}</tbody></table></div>`;
+    }).join('');
+    document.querySelectorAll('#icBody table.ic').forEach(icWire);
+  }
+  function icWire(tbl) {
+    const clr = c => tbl.querySelectorAll('.' + c).forEach(x => x.classList.remove(c));
+    const mark = (td, a, b) => {
+      const ci = td.cellIndex; [...td.parentElement.cells].forEach(x => x.classList.add(a));
+      tbl.tBodies[0].querySelectorAll('tr').forEach(r => { if (r.cells[ci]) r.cells[ci].classList.add(a); });
+      tbl.tHead.rows[0].cells[ci].classList.add(a); td.classList.add(b);
+    };
+    tbl.tBodies[0].addEventListener('mouseover', e => { const td = e.target.closest('td'); if (!td) return; clr('hl'); clr('hx'); mark(td, 'hl', 'hx'); });
+    tbl.tBodies[0].addEventListener('mouseleave', () => { clr('hl'); clr('hx'); });
+    tbl.tBodies[0].addEventListener('click', e => {
+      const td = e.target.closest('td'); if (!td) return;
+      document.querySelectorAll('#icBody .pin,#icBody .pin-x').forEach(x => x.classList.remove('pin', 'pin-x'));
+      mark(td, 'pin', 'pin-x');
+      const d = $('icDetail'); if (d) { d.className = td.dataset.d ? 'ic-detail' : ''; d.textContent = td.dataset.d || ''; if (td.dataset.d) d.scrollIntoView({ block: 'nearest' }); }
+    });
+  }
 
   /* ---------- student pages (group: former | current) ---------- */
   let ALL = [];
@@ -1067,11 +1222,16 @@
   }
   $('sheetSel').onchange = () => { SHEET_ID = $('sheetSel').value; ss.set('sid_' + GROUP, SHEET_ID); loadCurrentSheet(); };
 
+  function syncEditBtns() {
+    const cs = curSheet(), ok = !!ME && (ME.role === 'super' || ME.perms.includes('editGrades')) && !(cs && cs.canEdit === false);
+    $('btnEdit').hidden = !ok; $('btnPaste').hidden = !ok;
+  }
   function loadCurrentSheet() {
     selected.clear(); ALL = []; drawList();
     $('editor').hidden = true; $('output').style.display = ''; $('output').innerHTML = emptyHtml;
     const cs = curSheet(), info = $('sheetInfo');
     if (!cs) { info.textContent = ''; setStatus('No spreadsheet is registered (or permitted for you) in this section · لا يوجد جدول مسجّل (أو مسموح لك) في هذا القسم', 'warn'); return Promise.resolve(); }
+    syncEditBtns();
     info.className = 'info' + (cs.warn ? ' warn' : '');
     info.textContent = T(cs.typeLabel) + (cs.warn ? ' — ' + T('⚠ Diploma courses are not verified yet · مقررات الدبلوم لم تُعتمد بعد') : '');
     setStatus(cs.label + ' — loading students… · جارٍ تحميل الطلاب…');
@@ -1117,7 +1277,7 @@
     openModal(`<h3>${isNew ? '➕ New user · مستخدم جديد' : '✏ ' + esc(u.username)}</h3>
       <div class="fld"><label>User ID ${isNew ? '(automatic · تلقائي)' : '· رقم المستخدم'}</label><input id="umUser" value="${esc(isNew ? nid : u.username)}" disabled></div>
       <div class="fld"><label>Full name <span class="arx">الاسم الكامل</span></label><input id="umName" value="${isNew ? '' : esc(u.name)}"></div>
-      ${!isNew && u.role === 'super' ? '' : `<div class="fld"><label>Role <span class="arx">الدور</span></label><select id="umTitle"><option value="">— (User · مستخدم)</option>${Object.keys(TITLE_AR).map(t => `<option value="${t}" ${!isNew && u.title === t ? 'selected' : ''}>${t} · ${TITLE_AR[t]}</option>`).join('')}</select></div>`}
+      ${!isNew && u.role === 'super' ? '' : `<div class="fld"><label>Role <span class="arx">الدور</span></label><input id="umTitle" list="umTitleList" maxlength="40" autocomplete="off" placeholder="Type or choose · اكتب أو اختر" value="${isNew ? '' : esc(u.title || '')}"><datalist id="umTitleList">${Object.keys(TITLE_AR).map(t => `<option value="${t}">`).join('')}</datalist></div>`}
       <div class="fld"><label>Email ${isNew ? '*' : ''} <span class="arx">البريد الإلكتروني</span></label><input id="umEmail" type="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" value="${isNew ? '' : esc(u.email || '')}"></div>
       ${isNew ? '<div class="fld"><label>Initial password (blank = default 1234) <span class="arx">كلمة المرور الأولية (فارغ = 1234)</span></label><input id="umPw"></div>' : ''}
       ${isNew ? '<label class="chk"><input type="checkbox" id="umMail" checked> ✉ Send welcome email (User ID, password, link) <span class="arx">إرسال رسالة ترحيب (رقم المستخدم، كلمة المرور، الرابط)</span></label>' : ''}
@@ -1173,17 +1333,29 @@
   }
 
   async function setPerms(body) {
-    USERS = await call('users_list'); const all = await call('sheet_list');
+    USERS = await call('users_list'); const all = await call('sheet_list'); const acl = await call('acl_get');
     const us = USERS.filter(u => u.role !== 'super');
     body.innerHTML = `<div class="card"><h2>🛡 User permissions <span class="arx">صلاحيات المستخدمين</span></h2>
       <div class="note">The Super Admin can do everything. A User can only do what is ticked. <b>Spreadsheets</b>: "All" means no restriction; otherwise only the selected spreadsheets are visible.<br><span class="arx">المشرف العام يستطيع كل شيء. المستخدم يستطيع فقط ما تم تحديده. الجداول: «الكل» يعني بلا قيود، وإلا فتظهر الجداول المحددة فقط.</span></div>
-      ${us.length ? `<div class="tbwrap"><table class="tb"><thead><tr><th>User <span class="arx">المستخدم</span></th>${Object.keys(PERM_LBL).map(k => `<th class="c">${PERM_SHORT[k]}<br><small style="font-weight:400">${PERM_LBL[k]}</small></th>`).join('')}<th class="c">Spreadsheets <span class="arx">الجداول</span></th></tr></thead><tbody>` +
+      ${us.length ? `<div class="tbwrap"><table class="tb"><thead><tr><th>User <span class="arx">المستخدم</span></th>${Object.keys(PERM_LBL).map(k => `<th class="c">${PERM_SHORT[k]}<br><small style="font-weight:400">${PERM_LBL[k]}</small></th>`).join('')}<th class="c">Spreadsheets <span class="arx">الجداول</span></th><th class="c">✏ Grade batches <span class="arx">دفعات الدرجات</span></th></tr></thead><tbody>` +
       us.map(u => `<tr data-u="${esc(u.username)}"><td><b>${esc(u.name)}</b><br><small>${esc(u.username)}${u.active ? '' : ' · disabled'}</small></td>` +
         Object.keys(PERM_LBL).map(k => `<td class="c"><input type="checkbox" data-p="${k}" ${u.perms.includes(k) ? 'checked' : ''}></td>`).join('') +
-        `<td class="c"><button class="sbtn" data-sh="${esc(u.username)}" type="button">${u.sheets.length ? u.sheets.length + ' sheet(s) · جدول' : 'All · الكل'}</button></td></tr>`).join('') +
+        `<td class="c"><button class="sbtn" data-sh="${esc(u.username)}" type="button">${u.sheets.length ? u.sheets.length + ' sheet(s) · جدول' : 'All · الكل'}</button></td><td class="c"><button class="sbtn" data-gs="${esc(u.username)}" type="button">${(acl[u.username] || []).length ? acl[u.username].length + ' batch(es) · دفعة' : 'All · الكل'}</button></td></tr>`).join('') +
       `</tbody></table></div><div class="acts" style="display:flex;justify-content:flex-end;margin-top:14px"><button class="sbtn pri" id="pmSave" type="button">✔ Submit permissions · إرسال الصلاحيات</button></div>` : '<p>No users yet — create one in the Users page first. · لا يوجد مستخدمون — أنشئ مستخدمًا من صفحة المستخدمين أولًا.</p>'}</div>`;
     const sheetSel = {}; us.forEach(u => { sheetSel[u.username] = u.sheets.slice(); });
+    const gradeSel = {}; us.forEach(u => { gradeSel[u.username] = (acl[u.username] || []).slice(); });
     body.onclick = async e => {
+      const gb = e.target.closest('[data-gs]');
+      if (gb) {
+        const un = gb.dataset.gs, cur = gradeSel[un];
+        openModal(`<h3>✏ ${esc(un)} — Enter grades only in these batches · إدخال الدرجات في هذه الدفعات فقط</h3><label class="chk"><input type="checkbox" id="gsAll" ${cur.length ? '' : 'checked'}> All batches (no restriction) · كل الدفعات</label><hr>` +
+          all.map(s => `<label class="chk"><input type="checkbox" class="gsc" value="${esc(s.id)}" ${cur.includes(s.id) ? 'checked' : ''}> ${s.group === 'former' ? '🎓' : '📗'} ${esc(s.label)}</label>`).join('') +
+          `<div class="acts"><button class="sbtn" id="gsCancel" type="button">Cancel · إلغاء</button><button class="sbtn pri" id="gsOk" type="button">OK · موافق</button></div>`, () => {
+          $('gsCancel').onclick = closeModal;
+          $('gsOk').onclick = () => { gradeSel[un] = $('gsAll').checked ? [] : [...document.querySelectorAll('.gsc:checked')].map(c => c.value); gb.textContent = gradeSel[un].length ? gradeSel[un].length + ' batch(es) · دفعة' : 'All · الكل'; closeModal(); };
+        });
+        return;
+      }
       const sb = e.target.closest('[data-sh]');
       if (sb) {
         const un = sb.dataset.sh, cur = sheetSel[un];
@@ -1196,7 +1368,7 @@
       }
       if (e.target.id === 'pmSave') {
         const items = [...body.querySelectorAll('tr[data-u]')].map(tr => ({ username: tr.dataset.u, perms: [...tr.querySelectorAll('[data-p]:checked')].map(c => c.dataset.p), sheets: sheetSel[tr.dataset.u] }));
-        try { await call('perms_save', { items }); e.target.textContent = '✔ Submitted · تم الإرسال'; setTimeout(() => e.target.textContent = '✔ Submit permissions · إرسال الصلاحيات', 1500); } catch (err) { alert(err.message); }
+        try { await call('perms_save', { items }); await call('acl_save', { items: us.map(u => ({ username: u.username, sheets: gradeSel[u.username] })) }); e.target.textContent = '✔ Submitted · تم الإرسال'; setTimeout(() => e.target.textContent = '✔ Submit permissions · إرسال الصلاحيات', 1500); } catch (err) { alert(err.message); }
       }
     };
   }
@@ -1386,14 +1558,85 @@
       showOutput();
       LAST_OUT = { kind, ids: arr.map(d => d.student.id) };
       logEvt(kind === 'transcript' ? 'View transcript' : kind === 'certificate' ? 'View certificate' : 'View transcript + certificate', idsText(LAST_OUT.ids));
-      $('output').innerHTML = arr.map(d =>
-        (kind !== 'certificate' ? renderTranscript(d) : '') + (kind !== 'transcript' ? renderCertificate(d) : '')).join('');
-      fitPages();
+      const draw = () => { $('output').innerHTML = arr.map(d =>
+        (kind !== 'certificate' ? renderTranscript(d) : '') + (kind !== 'transcript' ? renderCertificate(d) : '')).join(''); fitPages(); };
+      AUTO_LAND = false; draw();
+      // portrait is the default; landscape is used only if some course text does not fit the portrait page
+      if (!LAND && kind !== 'certificate' && [...document.querySelectorAll('#output .page.portrait .sem')].some(s => s.scrollHeight > s.clientHeight + 2)) {
+        AUTO_LAND = true; draw(); setStatus(arr.length + ' student(s) ready — landscape was used because portrait is too small · استُخدم الوضع الأفقي لضيق الصفحة', 'ok');
+      }
     }).catch(e => setStatus(e.message, 'err'));
   }
-  $('btnTranscript').onclick = () => load('transcript');
-  $('btnCertificate').onclick = () => load('certificate');
-  $('btnBoth').onclick = () => load('both');
+  const landLbl = () => { $('btnLand').textContent = LAND ? '↕ Portrait (auto)' : '↔ Force landscape'; };
+  landLbl();
+  $('btnLand').onclick = () => { LAND = !LAND; ss.set('arms_land', LAND ? '1' : '0'); landLbl(); if (LAST_OUT && $('output').querySelector('.page')) load(LAST_OUT.kind, LAST_OUT.ids); };
+  $('btnTranscript').onclick = () => { GR_SEL = null; load('transcript'); };
+  $('btnCertificate').onclick = () => { GR_SEL = null; load('certificate'); };
+  $('btnBoth').onclick = () => { GR_SEL = null; load('both'); };
+
+  /* ================= PASTE GRADES FROM EXCEL ================= */
+  $('btnPaste').onclick = async () => {
+    if (!ALL.length) { setStatus('Open a batch with students first · افتح دفعة بها طلاب أولًا', 'err'); return; }
+    openModal('<h3>📋 Paste grades · لصق الدرجات</h3><p>Loading… · جارٍ التحميل…</p>', null, 'wide');
+    let d; try { d = (await loadStudents([ALL[0].id], 'edit'))[0]; } catch (e) { $('modalRoot').innerHTML = ''; setStatus(e.message, 'err'); return; }
+    const sems = d.semesters;
+    openModal(`<h3>📋 Paste grades · لصق الدرجات</h3>
+      <div class="note">Copy from Excel (or anywhere) and paste below. <b>First column = Student ID</b>, then one column per course, in the order shown. Empty cells never erase an existing grade. · العمود الأول رقم الطالب ثم عمود لكل مقرر.</div>
+      <div class="rg-grid"><div class="fld"><label>Semester · الفصل</label><select id="pgSem">${sems.map((s, i) => `<option value="${i}">Semester ${esc(s.roman)}</option>`).join('')}</select></div>
+        <div class="fld"><label>Course · المقرر</label><select id="pgCrs"></select></div></div>
+      <div class="note" id="pgOrder"></div>
+      <textarea id="pgText" rows="9" style="width:100%;font-family:monospace;font-size:13px" placeholder="AWOC0001716&#9;85&#9;90&#9;A-"></textarea>
+      <div id="pgInfo" style="margin:8px 0"></div>
+      <div class="acts"><button class="sbtn" id="pgCancel" type="button">Close · إغلاق</button><button class="sbtn pri" id="pgGo" type="button" disabled>✔ Submit · إرسال</button></div>`, () => {
+      const idset = new Set(ALL.map(s => s.id.toUpperCase()));
+      const fillCrs = () => { const s = sems[+$('pgSem').value]; $('pgCrs').innerHTML = `<option value="all">All courses of the semester · كل المقررات (${s.courses.length})</option>` + s.courses.map((c, i) => `<option value="${i}">${i + 1}. ${esc(c.title)}</option>`).join(''); order(); };
+      const cols = () => { const s = sems[+$('pgSem').value]; return $('pgCrs').value === 'all' ? s.courses.map((_, i) => i) : [+$('pgCrs').value]; };
+      const order = () => { const s = sems[+$('pgSem').value]; $('pgOrder').innerHTML = 'Columns: <b>ID</b> → ' + cols().map(i => esc(s.courses[i].title)).join(' → '); parse(); };
+      let parsed = [];
+      const parse = () => {
+        const nc = cols().length; parsed = []; const bad = [];
+        $('pgText').value.split(/\r?\n/).forEach(line => {
+          if (!line.trim()) return;
+          const c = line.includes('\t') ? line.split('\t') : line.split(/[;,]/);
+          const id = String(c[0] || '').trim();
+          if (idset.has(id.toUpperCase())) parsed.push({ id, vals: c.slice(1, 1 + nc).map(x => String(x).trim()) }); else bad.push(id || '(empty)');
+        });
+        $('pgInfo').innerHTML = `<b>${parsed.length}</b> student(s) recognised` + (bad.length ? ` · <span class="rg-err">${bad.length} line(s) skipped (ID not in this batch / header): ${esc(bad.slice(0, 5).join(', '))}${bad.length > 5 ? '…' : ''}</span>` : '');
+        $('pgGo').disabled = !parsed.length;
+      };
+      $('pgSem').onchange = fillCrs; $('pgCrs').onchange = order; $('pgText').oninput = parse; $('pgCancel').onclick = closeModal; fillCrs();
+      $('pgGo').onclick = async () => {
+        $('pgGo').disabled = true; let n = 0, cells = 0; const errs = [];
+        try {
+          for (let i = 0; i < parsed.length; i += 40) {
+            const r = await call('save_bulk', { sid: SHEET_ID, sem: +$('pgSem').value, cols: cols(), rows: parsed.slice(i, i + 40), editKey: ss.get('awe') || '' });
+            n += r.students; cells += r.cells; errs.push(...r.errors);
+            $('pgInfo').innerHTML = `${Math.min(i + 40, parsed.length)} / ${parsed.length} …`;
+          }
+          $('pgInfo').innerHTML = `<span class="rg-ok">✔ ${n} student(s) · ${cells} grade(s) saved · تم الحفظ</span>` + (errs.length ? `<div class="up-log">${errs.map(esc).join('<br>')}</div>` : '');
+          logEvt('Paste grades', n + ' students');
+          loadCurrentSheet();
+        } catch (e) { $('pgInfo').innerHTML = `<span class="rg-err">${esc(e.message)}</span>`; $('pgGo').disabled = false; }
+      };
+    }, 'wide');
+  };
+
+  /* ================= GRADE REPORT (selected semesters, up to 4, on one page) ================= */
+  $('btnGrade').onclick = () => {
+    const t = (curSheet() || {}).type || 'degree', n = t === 'degree' ? 8 : t === 'diploma_extension' ? 6 : 4, R = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+    openModal(`<h3>📊 Grade report · تقرير الدرجات</h3><div class="note">Choose up to <b>4 semesters</b>; they are printed on one page for each selected student. · اختر حتى 4 فصول تُطبع في ورقة واحدة.</div>
+      ${Array.from({ length: n }, (_, i) => `<label class="chk"><input type="checkbox" class="grc" value="${i}" ${i < Math.min(4, n) && n <= 4 ? 'checked' : ''}> Semester ${R[i]} · الفصل ${i + 1}</label>`).join('')}
+      <div id="grErr" style="color:var(--danger);min-height:18px"></div>
+      <div class="acts"><button class="sbtn" id="grCancel" type="button">Cancel · إلغاء</button><button class="sbtn pri" id="grGo" type="button">Show · عرض</button></div>`, () => {
+      $('grCancel').onclick = closeModal;
+      $('grGo').onclick = () => {
+        const sel = [...document.querySelectorAll('.grc:checked')].map(c => +c.value);
+        if (!sel.length || sel.length > 4) { $('grErr').textContent = 'Choose 1 to 4 semesters · اختر من 1 إلى 4 فصول'; return; }
+        GR_SEL = sel; closeModal(); load('transcript');
+      };
+    });
+  };
+
   $('btnPrint').onclick = () => {
     if (!$('output').querySelector('.page')) { setStatus('Press Transcript or Certificate first · اضغط Transcript أو Certificate أولًا', 'err'); return; }
     if (LAST_OUT) logEvt('Print / PDF (' + LAST_OUT.kind + ')', idsText(LAST_OUT.ids));
@@ -1415,9 +1658,9 @@
   function letterhead(c) {
     return `
       <div class="head">
-        <div class="en">Awolia College<br>of Arabic Language<br class="b3"> and Literature<small>Awolia Asco, Addis Ababa, Ethiopia</small></div>
+        <div class="en"><span class="l1">Awolia College</span><span class="l2">of Arabic Language and Literature</span><small>Awolia Asco, Addis Ababa, Ethiopia</small></div>
         <div class="logo"><img src="${logoSrc(c)}" alt=""></div>
-        <div class="ar arf">كلية الأولية<br>للغة العربية وآدابها</div>
+        <div class="ar arf"><span class="l1">كلية الأولية</span><span class="l2">للغة العربية وآدابها</span></div>
       </div>`;
   }
   const f2 = (v, show) => (show && v !== null && v !== undefined && v !== '') ? Number(v).toFixed(2) : '';
@@ -1434,11 +1677,11 @@
   /* ---------- TRANSCRIPT ---------- */
   const isDiploma = d => { const c = (d && d.config) || {}; if (c.programType || c.type) return /diploma/i.test(c.programType || c.type); const cs = curSheet(); return /diploma/i.test((cs && cs.type) || c.program || ''); };
   function dipSemBlock(s) {
-    const rows = s.courses.map(c => `<tr><td>${c.no}</td><td class="t">${esc(c.title)}</td><td>${esc(c.code)}</td><td>${c.mark === '' || c.mark == null ? '' : esc(c.mark)}</td><td>${esc(c.grade)}</td></tr>`).join('');
-    const tot = (label, v, cls) => `<tr class="tot ${cls || ''}"><td colspan="3" class="l">${label}</td><td>${v == null ? '' : Number(v).toFixed(2)}</td><td></td></tr>`;
+    const rows = s.courses.map(c => `<tr><td>${c.no}</td><td class="t">${esc(c.title)}</td><td>${esc(c.code)}</td><td>${c.mark === '' || c.mark == null ? '' : esc(c.mark)}</td><td>${esc(c.grade)}</td><td class="ar arf">${esc(c.ar)}</td></tr>`).join('');
+    const tot = (label, v, cls) => `<tr class="tot ${cls || ''}"><td colspan="3" class="l">${label}</td><td>${v == null ? '' : Number(v).toFixed(2)}</td><td></td><td></td></tr>`;
     return `<div class="sem" style="--rows:${s.courses.length + 3}"><div class="sh"><span>SEMESTER ${s.roman}</span><span class="arf">${s.ar}</span></div>
-      <table class="dip5"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c4"><col class="c5"></colgroup>
-      <thead><tr><th>No</th><th>Course Title</th><th>Code</th><th>Mark %</th><th>Grade</th></tr></thead>
+      <table class="dip5"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c4"><col class="c5"><col class="c7"></colgroup>
+      <thead><tr><th>No</th><th>Course Title</th><th>Code</th><th>Mark %</th><th>Grade</th><th class="ar arf">المقرر</th></tr></thead>
       <tbody>${rows}${tot('Semester Average', s.curGpa)}${tot('Previous Average', s.prevGpa)}${tot('Cumulative Average', s.cumGpa, 'cum')}</tbody></table></div>`;
   }
   /* diploma grade scale: average (%) → grade, built from the Diploma scale (Register → Diploma scale) */
@@ -1452,15 +1695,15 @@
     if (dip) return dipSemBlock(s);
     const rows = s.courses.map(c => `
       <tr><td>${c.no}</td><td class="t">${esc(c.title)}</td><td>${esc(c.code)}</td>
-      ${dip ? '' : `<td>${esc(c.cr)}</td>`}<td class="g">${esc(c.grade)}</td><td>${f2v(c.points)}</td><td>${f2v(c.grpt)}</td></tr>`).join('');
+      ${dip ? '' : `<td>${esc(c.cr)}</td>`}<td class="g">${esc(c.grade)}</td><td>${f2v(c.points)}</td><td>${f2v(c.grpt)}</td><td class="ar arf">${esc(c.ar)}</td></tr>`).join('');
     const tot = (label, cr, gpa, pts, cls) => { const sh = dip ? (cr || pts) : cr; return `
-      <tr class="tot ${cls || ''}"><td colspan="3" class="l">${label}</td>${dip ? '' : `<td>${cr ? cr : ''}</td>`}<td>${f2(gpa, sh)}</td><td></td><td>${f2(pts, sh)}</td></tr>`; };
+      <tr class="tot ${cls || ''}"><td colspan="3" class="l">${label}</td>${dip ? '' : `<td>${cr ? cr : ''}</td>`}<td>${f2(gpa, sh)}</td><td></td><td>${f2(pts, sh)}</td><td></td></tr>`; };
     return `
       <div class="sem" style="--rows:${s.courses.length + 3}">
         <div class="sh"><span>SEMESTER ${s.roman}</span><span class="arf">${s.ar}</span></div>
         <table class="${dip ? 'dip' : ''}">
-          <colgroup><col class="c0"><col class="c1"><col class="c2">${dip ? '' : '<col class="c3">'}<col class="c4"><col class="c5"><col class="c6"></colgroup>
-          <thead><tr><th>No</th><th>Course Title</th><th>Code</th>${dip ? '' : '<th>Cr.Hr</th>'}<th>Grade</th><th>Points</th><th>Gr.Pt</th></tr></thead>
+          <colgroup><col class="c0"><col class="c1"><col class="c2">${dip ? '' : '<col class="c3">'}<col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup>
+          <thead><tr><th>No</th><th>Course Title</th><th>Code</th>${dip ? '' : '<th>Cr.Hr</th>'}<th>Grade</th><th>Points</th><th>Gr.Pt</th><th class="ar arf">المقرر</th></tr></thead>
           <tbody>${rows}
           ${tot('Current Semester Total', s.curCr, s.curGpa, s.curPts)}
           ${tot('Previous Total', s.prevCr, s.prevGpa, s.prevPts)}
@@ -1471,7 +1714,7 @@
 
   function renderTranscript(d) {
     const st = d.student, c = d.config, dip = isDiploma(d);
-    const one = d.semesters.length <= 4;   // Diploma Regular = 4 semesters → one page
+    const one = !isLand() && d.semesters.length <= 4;   // Diploma Regular = 4 semesters → one page
     const tailHtml = () => {
     const scale = dip ? scaleDipHtml(c.dipScale) : scaleHtml(c.markScale);
       return `
@@ -1485,6 +1728,39 @@
       `;
     };
     const cg = (d.totalCr || (dip && d.cgpa > 0)) ? Number(d.cgpa).toFixed(2) : '';
+    const topHtml = `
+        ${letterhead(c)}
+        <div class="band">STUDENT TRANSCRIPT &nbsp;/&nbsp; <span class="arf" style="font-size:13pt;letter-spacing:0">شهادة تفاصيل</span></div>
+        <div class="infobox">
+          <div class="kv">
+            <div><b>Student ID:</b><span>${esc(st.id)}</span></div>
+            <div class="nm"><b>Name:</b><span>${esc(st.name)}</span></div>
+            <div><b>Date of Birth:</b><span>${esc(st.dob)}</span><b style="margin-left:3mm">Sex:</b><span>${esc(st.sex)}</span></div>
+            <div><b>Program:</b><span>${esc(c.program)}</span></div>
+            <div><b>Enrolment:</b><span>${esc(c.enrolment)}</span><b style="margin-left:3mm">Medium:</b><span>${esc(c.moi)}</span></div>
+            <div><b>Admission Year:</b><span>${esc(c.admission)}</span></div>
+          </div>
+          <div class="kv arf">
+            <div><b>رقم الطالب:</b><span>${esc(st.id)}</span></div>
+            <div class="nm"><b>الاسم:</b><span>${esc(st.arabicName)}</span></div>
+            <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr)}</span></div>
+            <div><b>البرنامج:</b><span>${esc(c.programAr || 'بكلاريوس الآداب')}</span></div>
+            <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span><b style="margin-right:3mm">لغة التدريس:</b><span>العربية</span></div>
+          </div>
+          <div class="photo">${st.photo ? `<img src="${esc(st.photo)}">` : 'PHOTO'}</div>
+        </div>
+        <div class="cgpa"><span>${dip ? 'AVERAGE' : 'CGPA'}: ${cg}${dip && cg ? '%' : ''} ${cg ? '&nbsp;—&nbsp;' : ''}${esc(d.classification)}</span><span class="arf">${esc(d.classificationAr)}</span></div>
+`;
+    if (GR_SEL) {
+      const pick = GR_SEL.map(i => d.semesters[i]).filter(Boolean), last = pick[pick.length - 1] || {};
+      const top = topHtml.replace('STUDENT TRANSCRIPT', 'GRADE REPORT').replace('شهادة تفاصيل', 'تقرير الدرجات')
+        .replace(/<div class="cgpa">[\s\S]*?<\/span><\/div>/, `<div class="cgpa"><span>${dip ? 'CUMULATIVE AVERAGE' : 'CUMULATIVE GPA'} (up to Semester ${esc(last.roman || '')}): ${last.cumGpa == null ? '' : Number(last.cumGpa).toFixed(2) + (dip ? '%' : '')}</span><span class="arf">المعدل التراكمي</span></div>`);
+      return `<section class="page portrait"><div class="frame">${top}<div class="sems${pick.length <= 2 ? ' one' : ''}"${pick.length === 1 ? ' style="grid-template-columns:1fr"' : ''}>${pick.map(x => semBlock(x, dip)).join('')}</div>${tailHtml()}</div></section>`;
+    }
+    if (isLand()) {
+      const grp = []; for (let i = 0; i < d.semesters.length; i += 2) grp.push(d.semesters.slice(i, i + 2));
+      return grp.map((g, pi) => `<section class="page landscape"><div class="frame">${pi === 0 ? topHtml : `${letterhead(c)}<div class="contstrip"><span>${esc(st.name)}</span><span>${esc(st.id)}</span><span class="arf" style="font-size:12pt">${esc(st.arabicName)}</span></div>`}<div class="sems l2">${g.map(x => semBlock(x, dip)).join('')}</div>${pi === grp.length - 1 ? tailHtml() : ''}</div></section>`).join('');
+    }
     const page1 = `
       <section class="page portrait"><div class="frame">
         ${letterhead(c)}
@@ -1529,24 +1805,18 @@
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
         <div class="wm"><img src="${logoSrc(c)}" alt=""></div>
         ${letterhead(c)}
-        <div class="cbody">
-          <div class="cen">
-            <h2>${esc(c.certTitleEn || 'Bachelor of Arts')}</h2>
-            This is to certify that The College Academic Senate in its meeting held on
-            <u>${esc(c.senateDate)}</u> decided to award
-            <span class="cname">${esc(st.name)}</span>
-            The <u>${esc(c.degreeEn || 'Bachelor of Arts (BA)')}</u> in Arabic Language and Literature,<br>
-            With a grade of <span class="grade-pill">${esc(d.classification)}</span>
-          </div>
+        <div class="cbody2">
           <div class="div"></div>
-          <div class="car arf">
-            <h2>${esc(c.certTitleAr || 'شهادة بكلاريوس الآداب')}</h2>
-            قرر المجلس العلمي للكلية في جلسته المنعقدة بتاريخ <u>${esc(c.senateDateAr)}</u>
-            منح الطالب/ة:
-            <span class="cname">${esc(st.arabicName || st.name)}</span>
-            ${esc(c.awardAr || 'درجة بكلاريوس في اللغة العربية وآدابها')}<br>
-            بتقدير <span class="grade-pill">${esc(d.classificationAr)}</span>
-          </div>
+          <div class="e cen r1"><h2>${esc(c.certTitleEn || 'Bachelor of Arts')}</h2></div>
+          <div class="a car arf r1"><h2>${esc(c.certTitleAr || 'شهادة بكلاريوس الآداب')}</h2></div>
+          <div class="e cen r2">This is to certify that The College Academic Senate in its meeting held on <u>${esc(c.senateDate)}</u> decided to award</div>
+          <div class="a car arf r2">قرر المجلس العلمي للكلية في جلسته المنعقدة بتاريخ <u>${esc(c.senateDateAr)}</u> منح الطالب/ة:</div>
+          <div class="e cen r3"><span class="cname">${esc(st.name)}</span></div>
+          <div class="a car arf r3"><span class="cname">${esc(st.arabicName || st.name)}</span></div>
+          <div class="e cen r4">The <u>${esc(c.degreeEn || 'Bachelor of Arts (BA)')}</u> in Arabic Language and Literature</div>
+          <div class="a car arf r4">${esc(c.awardAr || 'درجة بكلاريوس في اللغة العربية وآدابها')}</div>
+          <div class="e cen gr r5">With a grade of <span class="grade-pill">${esc(d.classification)}</span></div>
+          <div class="a car arf gr r5">بتقدير <span class="grade-pill">${esc(d.classificationAr)}</span></div>
         </div>
         <div class="cfoot">
           <div class="c">
@@ -1753,7 +2023,7 @@
     host.innerHTML = '<div class="card">Loading… · جارٍ التحميل…</div>';
     try { SU.d = await call('cfg_get', { scope: SU.scope }); }
     catch (e) { host.innerHTML = `<div class="card" style="color:var(--danger)">${esc(e.message)}</div>`; return; }
-    if (SU.scope === 'ALL' && SU.tab === 'courses') SU.tab = 'fields';
+    if (SU.scope === 'ALL' && (SU.tab === 'courses' || SU.tab === 'idfmt')) SU.tab = 'fields';
     SU.g = null; SU.s = null; suDraw();
   }
 
@@ -1761,6 +2031,8 @@
     const isAll = SU.scope === 'ALL', scopes = suScopes();
     const tabs = [['fields', '👤 Officials & dates', 'الأسماء والتواريخ'], ['grading', '📊 Grading criteria', 'معايير التقدير']];
     if (!isAll) tabs.push(['courses', '📚 Courses & Cr.Hr', 'المقررات والساعات']);
+    if (!isAll) tabs.push(['idfmt', '🆔 Student ID', 'رقم الطالب']);
+    tabs.push(['admins', '🏛 Registrar · Dean', 'المسجل · العميد'], ['dipscale', '⚖ Diploma criteria', 'معايير الدبلوم']);
     $('suBody').innerHTML = `
       <div class="card">
         <h2>📝 Records Setup <span class="arx">إعداد السجلات</span></h2>
@@ -1773,9 +2045,10 @@
         </div>
         <div class="tabs" id="suTabs" style="margin-top:14px">${tabs.map(t => `<button type="button" data-act="tab" data-t="${t[0]}" class="${SU.tab === t[0] ? 'on' : ''}">${t[1]} <span class="arx">${t[2]}</span></button>`).join('')}</div>
         ${SU.msg ? `<div class="note okmsg" id="suMsg">${esc(SU.msg)}</div>` : '<div id="suMsg"></div>'}
-        <div id="suPane">${SU.tab === 'grading' ? suPaneGrading() : SU.tab === 'courses' && !isAll ? suPaneCourses() : suPaneFields()}</div>
+        <div id="suPane">${SU.tab === 'admins' || SU.tab === 'dipscale' ? '<div id="suExt"></div>' : SU.tab === 'idfmt' && !isAll ? suPaneIdFmt() : SU.tab === 'grading' ? suPaneGrading() : SU.tab === 'courses' && !isAll ? suPaneCourses() : suPaneFields()}</div>
       </div>`;
     SU.msg = '';
+    if (SU.tab === 'admins') rgAdmins($('suExt')); else if (SU.tab === 'dipscale') rgScale($('suExt'));
   }
   const suErr = m => { const e = $('suMsg'); if (e) { e.className = 'note'; e.style.color = 'var(--danger)'; e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } };
   const suOwnBadge = k => `<span class="badge ${SU.d.own[k] ? '' : 'inh'}">${SU.d.own[k] ? 'Custom · مخصص' : 'Inherited · موروث'}</span>`;
@@ -1812,6 +2085,20 @@
       cl: (o.classification || b.classification).slice().sort((x, y) => y[0] - x[0]).map(r => [r[0], r[1], r[2]])
     };
   }
+  function idExample() {
+    const g = id => ($(id) ? $(id).value.trim() : ''), n = Number(g('idDig')) || 7, e = $('idEx');
+    if (e) e.textContent = 'Example · مثال: ' + g('idPre') + '1'.padStart(n, '0') + g('idSuf') + '   →   ' + g('idPre') + '25'.padStart(n, '0') + g('idSuf');
+  }
+  function suPaneIdFmt() {
+    const f = (SU.d.own && SU.d.own.idFmt) || { prefix: '', suffix: '', digits: '' };
+    setTimeout(idExample, 0);
+    return `<div class="hint">The Student ID of this batch = <b>prefix + number + suffix</b>. The system finds the students of the batch by this format and gives the next number automatically when you register a student. <b>Take care:</b> a wrong prefix / suffix hides the existing students — it must match the IDs already in the spreadsheet. Leave both blank to keep the default format.<br><span class="arx">رقم الطالب = بادئة + رقم + لاحقة. الخطأ في البادئة أو اللاحقة يُخفي الطلاب الحاليين.</span></div>
+      <div class="rg-grid"><div class="fld"><label>Prefix <span class="arx">البادئة</span></label><input id="idPre" maxlength="12" value="${esc(f.prefix || '')}" placeholder="AWOC"></div>
+        <div class="fld"><label>Suffix <span class="arx">اللاحقة</span></label><input id="idSuf" maxlength="12" value="${esc(f.suffix || '')}" placeholder="/16"></div>
+        <div class="fld"><label>Digits of the number (0 = same as existing) <span class="arx">عدد الخانات</span></label><input id="idDig" type="number" min="0" max="12" value="${esc(f.digits || 0)}"></div></div>
+      <div class="note" id="idEx"></div>
+      <div class="acts" style="display:flex;justify-content:flex-end"><button class="sbtn pri" type="button" data-act="save-idfmt">✔ Submit · إرسال</button></div>`;
+  }
   function suPaneGrading() {
     suGradingInit();
     const g = SU.g, o = SU.d.own;
@@ -1843,7 +2130,7 @@
   function suCoursesInit() {
     if (SU.s) return;
     const o = SU.d.own.semesters, b = SU.d.base.semesters;
-    SU.s = b.map((x, i) => ({ roman: x.roman, ar: x.ar, start: (o && o[i] && o[i].start) || x.start, courses: ((o && o[i] && o[i].courses) || x.courses).map(c => [c[0], c[1], c[2]]) }));
+    SU.s = b.map((x, i) => ({ roman: x.roman, ar: x.ar, start: (o && o[i] && o[i].start) || x.start, courses: ((o && o[i] && o[i].courses) || x.courses).map(c => [c[0], c[1], c[2], c[3] || '']) }));
   }
   function suPaneCourses() {
     suCoursesInit();
@@ -1853,8 +2140,8 @@
       ${SU.s.map((s, si) => `<div class="semcard" data-sem="${si}">
         <div class="frow" style="align-items:center"><h3 style="flex:1">SEMESTER ${esc(s.roman)} <span class="arf">${esc(s.ar)}</span></h3>
           <label style="font-size:12.5px">First column <span class="arx">العمود الأول</span> <input data-k="start" maxlength="3" value="${esc(s.start)}" style="width:62px;text-transform:uppercase;text-align:center"></label></div>
-        <div class="tbwrap"><table class="tb"><thead><tr><th class="c">#</th><th>Course title <span class="arx">المقرر</span></th><th>Code <span class="arx">الرمز</span></th><th class="c">Cr.Hr <span class="arx">الساعات</span></th><th></th></tr></thead><tbody>
-        ${s.courses.map((c, ci) => `<tr data-crs><td class="c">${ci + 1}</td><td><input data-k="title" class="wide-in" value="${esc(c[0])}"></td><td><input data-k="code" value="${esc(c[1])}" style="width:110px"></td><td class="c"><input data-k="cr" type="number" min="0" max="12" step="any" value="${esc(c[2])}" style="width:72px"></td><td><button class="sbtn dng" type="button" data-act="crs-del" data-s="${si}" data-c="${ci}">🗑</button></td></tr>`).join('')}
+        <div class="tbwrap"><table class="tb"><thead><tr><th class="c">#</th><th>Course title <span class="arx">المقرر</span></th><th>Arabic title <span class="arx">العنوان بالعربية</span></th><th>Code <span class="arx">الرمز</span></th><th class="c">Cr.Hr <span class="arx">الساعات</span></th><th></th></tr></thead><tbody>
+        ${s.courses.map((c, ci) => `<tr data-crs><td class="c">${ci + 1}</td><td><input data-k="title" class="wide-in" value="${esc(c[0])}"></td><td><input data-k="ar" class="wide-in" dir="rtl" value="${esc(c[3] || '')}" placeholder="العنوان بالعربية"></td><td><input data-k="code" value="${esc(c[1])}" style="width:110px"></td><td class="c"><input data-k="cr" type="number" min="0" max="12" step="any" value="${esc(c[2])}" style="width:72px"></td><td><button class="sbtn dng" type="button" data-act="crs-del" data-s="${si}" data-c="${ci}">🗑</button></td></tr>`).join('')}
         </tbody></table></div><button class="sbtn" type="button" data-act="crs-add" data-s="${si}">➕ Add course · إضافة مقرر</button></div>`).join('')}
       <div class="acts" style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
         <button class="sbtn dng" type="button" data-act="reset" data-k="courses">↺ Back to the default courses · العودة للمقررات الافتراضية</button>
@@ -1863,7 +2150,7 @@
   function suCollectS() {
     SU.s = [...document.querySelectorAll('#suPane [data-sem]')].map((el, si) => ({
       roman: SU.s[si].roman, ar: SU.s[si].ar, start: el.querySelector('[data-k="start"]').value.trim().toUpperCase(),
-      courses: [...el.querySelectorAll('tr[data-crs]')].map(tr => [tr.querySelector('[data-k="title"]').value, tr.querySelector('[data-k="code"]').value, tr.querySelector('[data-k="cr"]').value])
+      courses: [...el.querySelectorAll('tr[data-crs]')].map(tr => [tr.querySelector('[data-k="title"]').value, tr.querySelector('[data-k="code"]').value, tr.querySelector('[data-k="cr"]').value, tr.querySelector('[data-k="ar"]').value])
     }));
   }
   const suRedrawPane = () => { $('suPane').innerHTML = SU.tab === 'grading' ? suPaneGrading() : suPaneCourses(); };
@@ -1875,6 +2162,7 @@
     } catch (e) { suErr(e.message); }
   }
 
+  $('suBody').addEventListener('input', e => { if (['idPre', 'idSuf', 'idDig'].includes(e.target.id)) idExample(); });
   $('suBody').addEventListener('change', e => {
     if (e.target.id === 'suScope') { SU.scope = e.target.value; renderSetup(); }
     else if (e.target.dataset && e.target.dataset.dp) suPickDate(e.target.dataset.dp, e.target.value);
@@ -1899,6 +2187,7 @@
       if (op === 'del') arr.splice(i, 1); else arr.push(kind === 'ms' ? ['', ''] : kind === 'gp' ? ['', ''] : ['', '', '']);
       return suRedrawPane();
     }
+    if (act === 'save-idfmt') return suSave({ idFmt: { prefix: $('idPre').value, suffix: $('idSuf').value, digits: $('idDig').value } });
     if (act === 'save-grading') {
       suCollectG();
       const g = SU.g, n = x => (String(x).trim() === '' ? NaN : Number(x));
@@ -1909,7 +2198,7 @@
 
     if (act === 'crs-add' || act === 'crs-del') {
       suCollectS(); const si = +b.dataset.s;
-      if (act === 'crs-add') SU.s[si].courses.push(['', '', 3]); else SU.s[si].courses.splice(+b.dataset.c, 1);
+      if (act === 'crs-add') SU.s[si].courses.push(['', '', 3, '']); else SU.s[si].courses.splice(+b.dataset.c, 1);
       return suRedrawPane();
     }
     if (act === 'copy-courses') {
@@ -1963,8 +2252,7 @@
 
   /* ================= REGISTER: students · courses · admins · diploma scale ================= */
   const RG = { tab: 'students', sheets: null, cd: null, ctype: 'degree', dobG: '', dobH: '', scale: [] };
-  const RG_TABS = [['students', '👩‍🎓 Students <span class="arx">الطلاب</span>'], ['courses', '📚 Courses <span class="arx">المقررات</span>'],
-    ['admins', '🏛 Admins <span class="arx">الإداريون</span>'], ['scale', '⚖ Diploma scale <span class="arx">سلّم تقدير الدبلوم</span>']];
+  const RG_TABS = [['students', '👩‍🎓 Students <span class="arx">الطلاب</span>'], ['courses', '📚 Courses <span class="arx">المقررات</span>']];
   const rgMsg = (ok, err) => (ok ? `<span class="rg-ok">${esc(ok)}</span>` : '') + (err ? `<span class="rg-err">${esc(err)}</span>` : '');
   const TITLE_AR = { 'Registrar': 'المسجل', 'Department Head': 'رئيس القسم', 'Dean': 'العميد', 'Teacher': 'معلم', 'Data Entry': 'مدخل بيانات', 'Staff': 'موظف' };
 
@@ -1974,7 +2262,7 @@
     root.innerHTML = `<div class="tabs" id="rgTabs">${RG_TABS.map(t => `<button type="button" data-t="${t[0]}" class="${t[0] === RG.tab ? 'on' : ''}">${t[1]}</button>`).join('')}</div><div id="rgBody" class="rg"></div>`;
     $('rgTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) renderRegister(b.dataset.t); };
     const host = $('rgBody');
-    const fn = { students: rgStudents, courses: rgCourses, admins: rgAdmins, scale: rgScale }[RG.tab];
+    const fn = { students: rgStudents, courses: rgCourses }[RG.tab] || rgStudents;
     Promise.resolve(fn(host)).catch(e => { host.innerHTML = `<div class="note">${esc(e.message)}</div>`; });
   }
 
@@ -1999,6 +2287,7 @@
       <div class="rg-grid"><div class="fld"><label>Gregorian date <span class="arx">التاريخ الميلادي</span></label><input type="date" id="rsDob"></div></div>
       <div id="rsHij"></div>
       <div class="rg-act"><button class="btn" id="rsSubmit" type="button">✔ Submit · إرسال</button><span id="rsMsg" class="rg-m"></span></div></div>`;
+    host.insertAdjacentHTML('beforeend', rgUploadHtml()); rgUploadWire(host);
     $('rsDob').oninput = rgDob; rgDob();
     $('rsSubmit').onclick = async () => {
       const g = id => $(id).value.trim(); $('rsMsg').innerHTML = '';
@@ -2011,6 +2300,108 @@
       } catch (e) { $('rsMsg').innerHTML = rgMsg('', e.message); }
     };
   }
+
+  /* ---- bulk upload: Excel (.xlsx/.xls) or CSV ---- */
+  function rgUploadHtml() {
+    return `<div class="card"><h2>📥 Upload students (Excel / CSV) <span class="arx">رفع قائمة الطلاب (Excel / CSV)</span></h2>
+      <div class="note">First row = column titles. Accepted titles: <b>ID, First, Middle, Last</b> (or <b>Name</b>), <b>Arabic First, Arabic Middle, Arabic Last</b> (or <b>Arabic Name</b>), <b>Sex</b> (M/F), <b>DOB</b> (dd/mm/yyyy or yyyy-mm-dd). The admission year (spreadsheet) is the one chosen above; the Hijri date is calculated automatically; a blank ID = next number.<br><span class="arx">الصف الأول عناوين الأعمدة. يُحسب التاريخ الهجري تلقائيًا، والرقم الفارغ = الرقم التالي.</span></div>
+      <div class="up-box"><input type="file" id="upFile" accept=".xlsx,.xls,.csv,.txt"> <button class="sbtn" id="upTpl" type="button">⬇ Download Excel template · تنزيل النموذج</button>
+        <div id="upInfo" style="margin-top:8px"></div>
+        <div class="rg-act"><button class="btn" id="upGo" type="button" disabled>⬆ Upload to selected year · رفع</button><span id="upMsg" class="rg-m"></span></div>
+        <div class="up-log" id="upLog"></div></div></div>`;
+  }
+  function csvParse(txt) {
+    const rows = []; let row = [], cur = '', q = false;
+    txt = txt.replace(/^\uFEFF/, '');
+    const delim = (txt.split('\n')[0].match(/;/g) || []).length > (txt.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === delim) { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function loadXlsx() {
+    return new Promise((ok, no) => {
+      if (window.XLSX) return ok(window.XLSX);
+      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = () => ok(window.XLSX); s.onerror = () => no(new Error('Could not load the Excel reader — save the file as CSV and upload it again · تعذّر تحميل قارئ Excel — احفظ الملف بصيغة CSV')); document.head.appendChild(s);
+    });
+  }
+  const upKey = h => String(h || '').toLowerCase().replace(/[^a-z\u0600-\u06FF0-9]/g, '');
+  const UP_MAP = { id: 'id', studentid: 'id', first: 'first', firstname: 'first', middle: 'middle', middlename: 'middle', last: 'last', lastname: 'last', name: 'name', fullname: 'name', englishname: 'name',
+    arabicfirst: 'firstAr', firstar: 'firstAr', arabicmiddle: 'middleAr', middlear: 'middleAr', arabiclast: 'lastAr', lastar: 'lastAr', arabicname: 'nameAr', namear: 'nameAr', sex: 'sex', gender: 'sex', dob: 'dob', dateofbirth: 'dob', birthdate: 'dob', birth: 'dob' };
+  function upSplit(full) { const t = String(full || '').trim().split(/\s+/).filter(Boolean); if (!t.length) return ['', '', '']; if (t.length === 1) return [t[0], '', '']; return [t[0], t.slice(1, -1).join(' '), t[t.length - 1]]; }
+  function upDate(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date && !isNaN(v)) return { y: v.getFullYear(), m: v.getMonth() + 1, d: v.getDate() };
+    const s = String(v).trim(); let m;
+    if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return { y: +m[1], m: +m[2], d: +m[3] };
+    if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return { y: +m[3], m: +m[2], d: +m[1] };
+    return null;
+  }
+  function upRows(table) {
+    const head = (table[0] || []).map(h => UP_MAP[upKey(h)] || ''), out = [];
+    table.slice(1).forEach((r, i) => {
+      if (!r.some(x => String(x == null ? '' : x).trim() !== '')) return;
+      const o = { _n: i + 2 }; head.forEach((k, ci) => { if (k) o[k] = r[ci]; });
+      if (o.name && !o.first) { const p = upSplit(o.name); o.first = p[0]; o.middle = p[1]; o.last = p[2]; }
+      if (o.nameAr && !o.firstAr) { const p = upSplit(o.nameAr); o.firstAr = p[0]; o.middleAr = p[1]; o.lastAr = p[2]; }
+      const sx = String(o.sex || '').trim().toLowerCase(); o.sex = /^(f|female|أنثى|انثى)/.test(sx) ? 'F' : /^(m|male|ذكر)/.test(sx) ? 'M' : '';
+      const dt = upDate(o.dob);
+      if (dt) { const h = toHijri(utc(dt.y, dt.m, dt.d)); o.dob = `${pad(dt.d)}/${pad(dt.m)}/${dt.y}`; o.dobAr = `${pad(h.d)}-${pad(h.m)}-${h.y} هـ`; } else { o.dob = String(o.dob || ''); o.dobAr = ''; }
+      ['id', 'first', 'middle', 'last', 'firstAr', 'middleAr', 'lastAr'].forEach(k => { o[k] = String(o[k] == null ? '' : o[k]).trim(); });
+      out.push(o);
+    });
+    return out;
+  }
+  function rgUploadWire(host) {
+    let rows = [];
+    $('upTpl').onclick = async () => {
+      const hdr = ['ID', 'First', 'Middle', 'Last', 'Arabic First', 'Arabic Middle', 'Arabic Last', 'Sex', 'DOB'];
+      try {
+        const X = await loadXlsx(), wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet([hdr]);
+        ws['!cols'] = hdr.map(() => ({ wch: 16 })); X.utils.book_append_sheet(wb, ws, 'Students');
+        const help = X.utils.aoa_to_sheet([['Fill the "Students" sheet from row 2, one student per row. Do not change row 1.'], ['ID: leave blank = next number automatically'], ['Sex: M or F'], ['DOB: dd/mm/yyyy (e.g. 15/03/2003) — the Hijri date is calculated automatically']]);
+        X.utils.book_append_sheet(wb, help, 'Help'); X.writeFile(wb, 'students-template.xlsx');
+      } catch (e) {
+        const csv = '\uFEFF' + hdr.join(',') + '\n';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'students-template.csv'; document.body.appendChild(a); a.click(); a.remove();
+      }
+    };
+    $('upFile').onchange = async () => {
+      const f = $('upFile').files[0]; $('upGo').disabled = true; rows = []; $('upLog').textContent = '';
+      if (!f) return;
+      try {
+        let table;
+        if (/\.csv$|\.txt$/i.test(f.name)) table = csvParse(await f.text());
+        else { const X = await loadXlsx(); const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); table = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }); }
+        rows = upRows(table);
+        $('upInfo').innerHTML = rows.length ? `<b>${rows.length}</b> student(s) found · تم العثور على ${rows.length} طالبًا — e.g. ${esc((rows[0].first + ' ' + rows[0].middle + ' ' + rows[0].last).trim())}` : '<span class="rg-err">No rows found / the column titles are not recognised · لا توجد صفوف</span>';
+        $('upGo').disabled = !rows.length;
+      } catch (e) { $('upInfo').innerHTML = `<span class="rg-err">${esc(e.message)}</span>`; }
+    };
+    $('upGo').onclick = async () => {
+      const sid = $('rsSheet').value; let done = 0; const errs = [];
+      $('upGo').disabled = true; $('upLog').textContent = '';
+      try {
+        for (let i = 0; i < rows.length; i += 12) {
+          const r = await call('student_add_many', { sid, rows: rows.slice(i, i + 12) });
+          done += r.added; r.errors.forEach(e => errs.push(`Row ${e.row}: ${e.msg}`));
+          $('upMsg').innerHTML = rgMsg(`${Math.min(i + 12, rows.length)} / ${rows.length} …`);
+        }
+        ss.set('rg_sid', sid);
+        $('upMsg').innerHTML = rgMsg(`✔ ${done} added · تمت إضافة ${done}` + (errs.length ? ` — ${errs.length} not added` : ''));
+        $('upLog').innerHTML = errs.map(esc).join('<br>');
+      } catch (e) { $('upMsg').innerHTML = rgMsg('', e.message); }
+      $('upGo').disabled = false;
+    };
+  }
+
   /* Gregorian birth date → Hijri (Umm al-Qura) automatically + both ages */
   function rgDob() {
     const v = $('rsDob').value, out = $('rsHij');
@@ -2027,34 +2418,43 @@
   /* ---- courses (per program type: degree max 10, diploma max 14) ---- */
   async function rgCourses(host) {
     RG.cd = await call('courses_get', { type: RG.ctype });
+    if (RG.cdType !== RG.ctype) { RG.cy = 1; RG.cs = 1; RG.cdType = RG.ctype; }
     rgCoursesDraw(host, '');
   }
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
   function rgCoursesDraw(host, msg) {
-    const d = RG.cd, dip = d.dip;
-    const sem = (s, si) => `<div class="rc-sem"><h3>Semester ${esc(s.roman)} <span class="arx">${esc(s.ar)}</span> <span class="rc-n">${s.courses.length}/${d.max}</span></h3>
+    const d = RG.cd, dip = d.dip, years = Math.ceil(d.semesters.length / 2);
+    RG.cy = Math.min(RG.cy || 1, years); RG.cs = RG.cs || 1;
+    let si = (RG.cy - 1) * 2 + (RG.cs - 1); if (si >= d.semesters.length) { RG.cs = 1; si = (RG.cy - 1) * 2; }
+    const s = d.semesters[si];
+    host.innerHTML = `<div class="card"><h2>📚 Courses <span class="arx">المقررات</span></h2>
+      <div class="rg-grid">
+        <div class="fld"><label>Program <span class="arx">البرنامج</span></label><select id="rcType">${Object.keys(TYPE_LBL).map(k => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${TYPE_LBL[k]}</option>`).join('')}</select></div>
+        <div class="fld"><label>Year <span class="arx">السنة</span></label><select id="rcYear">${Array.from({ length: years }, (_, i) => `<option value="${i + 1}" ${i + 1 === RG.cy ? 'selected' : ''}>Year ${ROMAN[i]}</option>`).join('')}</select></div>
+        <div class="fld"><label>Semester <span class="arx">الفصل</span></label><select id="rcSem">${[1, 2].filter(n => (RG.cy - 1) * 2 + n <= d.semesters.length).map(n => `<option value="${n}" ${n === RG.cs ? 'selected' : ''}>Semester ${ROMAN[n - 1]}</option>`).join('')}</select></div>
+      </div>
+      <div class="note">Up to ${d.max} courses per semester. ${dip ? 'Diploma: marks out of 100%; the last box is the weight (default 100).' : 'Degree: Cr.Hr of every course (0 = Pass/Fail).'} The Arabic title is printed next to the course on the transcript.<br>
+        <span class="arx">حتى ${d.max} مقررًا في كل فصل. العنوان العربي يُطبع بجانب المقرر في السجل الأكاديمي.</span></div>
+      <div class="note">After Submit this becomes the default for every new batch; existing spreadsheets keep the courses they have. · بعد الإرسال يصبح هذا الافتراضي للدفعات الجديدة.</div>
+      <div class="rc-sem"><h3>Year ${ROMAN[RG.cy - 1]} · Semester ${esc(s.roman)} <span class="arx">${esc(s.ar)}</span> <span class="rc-n">${s.courses.length}/${d.max}</span></h3>
       ${s.courses.map((c, ci) => `<div class="rc-row"><span class="rc-no">${ci + 1}</span>
-        <input class="rc-t" data-s="${si}" data-c="${ci}" data-k="0" value="${esc(c[0])}" placeholder="Course title · عنوان المقرر">
+        <input class="rc-t" data-s="${si}" data-c="${ci}" data-k="0" value="${esc(c[0])}" placeholder="Course title (English)">
+        <input class="rc-t" dir="rtl" data-s="${si}" data-c="${ci}" data-k="3" value="${esc(c[3] || '')}" placeholder="عنوان المقرر بالعربية">
         <input class="rc-c" data-s="${si}" data-c="${ci}" data-k="1" value="${esc(c[1])}" placeholder="Code · الرمز">
-        <input class="rc-r" data-s="${si}" data-c="${ci}" data-k="2" type="number" min="0" max="${dip ? 100 : 12}" step="any" value="${esc(c[2])}" title="${dip ? 'Credit % (default 100) · الوزن %' : 'Cr.Hr (0 = P/F) · الساعات'}">
+        <input class="rc-r" data-s="${si}" data-c="${ci}" data-k="2" type="number" min="0" max="${dip ? 100 : 12}" step="any" value="${esc(c[2])}" title="${dip ? 'Credit % (default 100)' : 'Cr.Hr (0 = P/F)'}">
         <button type="button" class="sbtn dng" data-del="${si}:${ci}">✕</button></div>`).join('')}
-      <button type="button" class="sbtn" data-add="${si}" ${s.courses.length >= d.max ? 'disabled' : ''}>➕ Add course <span class="arx">إضافة مقرر</span></button></div>`;
-    host.innerHTML = `<div class="card"><h2>📚 Courses of every semester <span class="arx">مقررات كل فصل</span></h2>
-      <div class="fld" style="max-width:440px"><label>Program <span class="arx">البرنامج</span></label>
-        <select id="rcType">${Object.keys(TYPE_LBL).map(k => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${TYPE_LBL[k]}</option>`).join('')}</select></div>
-      <div class="note">Up to ${d.max} courses per semester. ${dip ? 'Diploma: no credit hours — marks are out of 100%; the last box is the weight (default 100).' : 'Degree: Cr.Hr of every course (0 = Pass/Fail).'}<br>
-        <span class="arx">حتى ${d.max} مقررًا في كل فصل. ${dip ? 'الدبلوم: بلا ساعات معتمدة — الدرجة من 100%، والخانة الأخيرة هي الوزن (الافتراضي 100).' : 'البكالوريوس: الساعات المعتمدة لكل مقرر (0 = ناجح/راسب).'}</span></div>
-      <div class="note">After Submit this becomes the default for every new batch; spreadsheets that already exist keep the courses they have.<br>
-        <span class="arx">بعد الإرسال يصبح هذا الافتراضي لكل دفعة جديدة، والجداول القائمة تبقى بمقرراتها كما هي.</span></div>
-      <div id="rcSems">${d.semesters.map(sem).join('')}</div>
+      <button type="button" class="sbtn" data-add="${si}" ${s.courses.length >= d.max ? 'disabled' : ''}>➕ Add course <span class="arx">إضافة مقرر</span></button></div>
       <div class="rg-act"><button class="btn" id="rcSubmit" type="button">✔ Submit · إرسال</button><span id="rcMsg" class="rg-m">${msg || ''}</span></div></div>`;
     $('rcType').onchange = () => { RG.ctype = $('rcType').value; renderRegister('courses'); };
-    host.oninput = e => { const t = e.target; if (t.dataset && t.dataset.k !== undefined) RG.cd.semesters[+t.dataset.s].courses[+t.dataset.c][+t.dataset.k] = t.value; };
+    $('rcYear').onchange = () => { RG.cy = +$('rcYear').value; RG.cs = 1; rgCoursesDraw(host, ''); };
+    $('rcSem').onchange = () => { RG.cs = +$('rcSem').value; rgCoursesDraw(host, ''); };
+    host.oninput = e => { const t = e.target; if (t.dataset && t.dataset.k !== undefined && t.dataset.s !== undefined) RG.cd.semesters[+t.dataset.s].courses[+t.dataset.c][+t.dataset.k] = t.value; };
     host.onclick = async e => {
       const del = e.target.closest('[data-del]'), add = e.target.closest('[data-add]');
-      if (del) { const [s, c] = del.dataset.del.split(':').map(Number), cs = RG.cd.semesters[s].courses; if (cs.length > 1) cs.splice(c, 1); rgCoursesDraw(host, ''); }
-      else if (add) { RG.cd.semesters[+add.dataset.add].courses.push(['', '', dip ? 100 : 3]); rgCoursesDraw(host, ''); }
+      if (del) { const [a, c] = del.dataset.del.split(':').map(Number), cs = RG.cd.semesters[a].courses; if (cs.length > 1) cs.splice(c, 1); rgCoursesDraw(host, ''); }
+      else if (add) { RG.cd.semesters[+add.dataset.add].courses.push(['', '', dip ? 100 : 3, '']); rgCoursesDraw(host, ''); }
       else if (e.target.id === 'rcSubmit') {
-        try { RG.cd = await call('courses_save', { type: RG.cd.type, semesters: RG.cd.semesters.map(s => ({ courses: s.courses })) }); rgCoursesDraw(host, rgMsg('✔ Submitted · تم الإرسال')); }
+        try { RG.cd = await call('courses_save', { type: RG.cd.type, semesters: RG.cd.semesters.map(x => ({ courses: x.courses })) }); rgCoursesDraw(host, rgMsg('✔ Submitted · تم الإرسال')); }
         catch (err) { $('rcMsg').innerHTML = rgMsg('', err.message); }
       }
     };
