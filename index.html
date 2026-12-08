@@ -1146,7 +1146,7 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
   const idsText = ids => ids.slice(0, 10).join(', ') + (ids.length > 10 ? ' … (+' + (ids.length - 10) + ')' : '') + ' — ' + ids.length + ' student(s)';
   let LAST_OUT = null;
   let GR_SEL = null;   // semesters of the Grade report (null = normal transcript)
-  let LAND = ss.get('arms_land') === '1', AUTO_LAND = false;   // LAND = forced by the button; AUTO_LAND = chosen automatically when portrait does not fit
+  let LAND = false, AUTO_LAND = false;   // LAND = forced by the button; AUTO_LAND = chosen automatically when portrait does not fit
   const isLand = () => LAND || AUTO_LAND;
 
   /* ---------- navigation ---------- */
@@ -1606,7 +1606,7 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
         (kind !== 'certificate' ? renderTranscript(d) : '') + (kind !== 'transcript' ? renderCertificate(d) : '')).join(''); fitPages(); };
       AUTO_LAND = false; draw();
       // portrait is the default; landscape is used only if some course text does not fit the portrait page
-      if (!LAND && kind !== 'certificate' && [...document.querySelectorAll('#output .page.portrait .sem')].some(s => s.scrollHeight > s.clientHeight + 2)) {
+      if (false && !LAND && kind !== 'certificate' && [...document.querySelectorAll('#output .page.portrait .sem')].some(s => s.scrollHeight > s.clientHeight + 2)) {
         AUTO_LAND = true; draw(); setStatus(arr.length + ' student(s) ready — landscape was used because portrait is too small · استُخدم الوضع الأفقي لضيق الصفحة', 'ok');
       }
     }).catch(e => setStatus(e.message, 'err'));
