@@ -109,11 +109,12 @@
   main#output { display:flex; flex-direction:column; align-items:center; gap:18px; }
   .page { background:#fff; position:relative; box-shadow:0 8px 28px rgba(0,0,0,.22); flex:none; overflow:hidden;
           font-family:"Times New Roman",Georgia,serif; color:#111; }
-  .page.portrait { width:210mm; height:297mm; padding:6mm; page:transcript; }
-  .page.landscape { width:297mm; height:210mm; padding:6mm; page:cert; }
+  :root { --pm:3.5mm; }
+  .page.portrait { width:210mm; height:296.4mm; padding:var(--pm); page:transcript; }
+  .page.landscape { width:297mm; height:209.4mm; padding:var(--pm); page:cert; }
   .arf { font-family:"Traditional Arabic","Amiri","Noto Naskh Arabic","Arabic Typesetting",Tahoma,serif; direction:rtl; }
 
-  .frame { position:relative; height:100%; border:0.7mm solid var(--green); padding:3.2mm 4.6mm; display:flex; flex-direction:column; min-height:0; }
+  .frame { position:relative; height:100%; border:0.7mm solid var(--green); padding:2.6mm 3.8mm; display:flex; flex-direction:column; min-height:0; }
   .frame::before { content:""; position:absolute; inset:1.1mm; border:0.25mm solid var(--gold); pointer-events:none; }
 
   /* letterhead */
@@ -174,7 +175,7 @@
   .meta { flex:none; display:flex; justify-content:space-between; font-size:9.5pt; margin-top:3mm; }
 
   /* ================= CERTIFICATE ================= */
-  .cframe { position:relative; height:100%; border:1.6mm solid var(--green); padding:4.5mm 12mm 4mm; display:flex; flex-direction:column; background:#fffefa; min-height:0; }
+  .cframe { position:relative; height:100%; border:1.6mm solid var(--green); padding:3.5mm 10mm 3mm; display:flex; flex-direction:column; background:#fffefa; min-height:0; }
   .cframe::before { content:""; position:absolute; inset:1.6mm; border:0.45mm solid var(--gold); pointer-events:none; }
   .cframe::after { content:""; position:absolute; inset:3.4mm; border:0.2mm solid var(--green); pointer-events:none; }
   .corner { position:absolute; width:13mm; height:13mm; border:0.9mm solid var(--gold); z-index:2; }
@@ -281,7 +282,9 @@
     .layout, .layout.pg.on { display:block !important; padding:0; max-width:none; }
     .stage { padding:0; }
     main#output { display:block; gap:0; }
-    .page { box-shadow:none; margin:0; zoom:1 !important; break-after:page; page-break-after:always; }
+    html,body { margin:0 !important; padding:0 !important; width:auto !important; height:auto !important; }
+    #output { margin:0 !important; padding:0 !important; width:auto !important; transform:none !important; }
+    .page { box-shadow:none; margin:0 !important; zoom:1 !important; transform:none !important; break-after:page; page-break-after:always; break-inside:avoid; page-break-inside:avoid; }
     .page:last-child { break-after:auto; page-break-after:auto; }
   }
 
@@ -587,6 +590,8 @@ h1,h2,h3{font-family:"Poppins",var(--f-en);}
 .head .en .l1,.head .ar .l1{display:block;white-space:nowrap;}
 .head .en .l2{display:block;white-space:nowrap;font-size:.74em;line-height:1.25;}
 .head .ar .l2{display:block;white-space:nowrap;font-size:.86em;line-height:1.3;}
+.head .ar small{display:block;white-space:nowrap;font-size:9.5pt;font-weight:normal;color:#444;margin-top:1.2mm;line-height:1.4;}
+.cframe .head .ar small{font-size:11pt;}
 /* certificate: rows aligned (English | Arabic) */
 .cbody2{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 10mm 1fr;grid-template-rows:auto auto auto auto auto;column-gap:5mm;align-content:space-evenly;align-items:center;padding:3mm 0 1mm;position:relative;z-index:1;}
 .cbody2 .div{grid-column:2;grid-row:1 / span 5;align-self:stretch;justify-self:center;width:0;border-left:0.5mm solid var(--gold);border-right:0.5mm solid var(--green);position:relative;}
@@ -608,6 +613,12 @@ h1,h2,h3{font-family:"Poppins",var(--f-en);}
 .sem td.ar{font-size:9.6pt;line-height:1.15;direction:rtl;text-align:center;padding:0.2mm 0.8mm;}
 .sem th.ar{font-size:8pt;text-transform:none;}
 .sems.l2{grid-template-columns:1fr 1fr;grid-template-rows:1fr;}
+/* bigger photo box */
+.infobox{grid-template-columns:1.2fr 1fr 30mm!important;}
+.photo{height:38mm!important;}
+.list button.rowphoto{padding:3px 7px;font-size:12px;background:#e8f0fd;color:#2f5fb3;border:1px solid #b9cdee;border-radius:8px;}
+.ph-prev{width:150px;height:200px;border:2px dashed #2f5fb3;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f2f7ff;color:#2f5fb3;margin:8px 0;}
+.ph-prev img{width:100%;height:100%;object-fit:cover;}
 /* incomplete table + crosshair */
 .ic-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;max-height:68vh;margin-bottom:16px;}
 table.ic{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;}
@@ -1512,6 +1523,39 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
     const q = $('search').value.trim().toLowerCase();
     return ALL.filter(s => !q || s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
   }
+
+  /* ================= STUDENT PHOTOS ================= */
+  const canPhoto = () => !!ME && (ME.role === 'super' || ['register', 'editGrades', 'editConfig'].some(k => ME.perms.includes(k)));
+  /* picture → 3:4 JPEG (300×400) small enough for one cell */
+  function photoPrep(file) {
+    return new Promise((ok, no) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const W = 300, Hh = 400, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+        const x = c.getContext('2d'), r = Math.max(W / img.width, Hh / img.height), w = img.width * r, h = img.height * r;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, Hh); x.drawImage(img, (W - w) / 2, (Hh - h) / 2, w, h);
+        let q = 0.88, d = c.toDataURL('image/jpeg', q);
+        while (d.length > 44000 && q > 0.3) { q -= 0.08; d = c.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(url);
+        d.length > 44000 ? no(new Error('The picture is too detailed — choose another · الصورة كبيرة، اختر غيرها')) : ok(d);
+      };
+      img.onerror = () => no(new Error('This file is not a picture · الملف ليس صورة'));
+      img.src = url;
+    });
+  }
+  const photoSend = (sid, id, data) => call('photo_save', { sid, id, data });
+  function photoModal(id, name) {
+    let data = '';
+    openModal(`<h3>📷 ${esc(id)} — ${esc(name || '')}</h3><div class="note">Choose a picture (camera or gallery). It is cut to passport size 3:4 and printed on the transcript automatically. · اختر صورة وتُطبع تلقائيًا في السجل.</div>
+      <input type="file" id="phFile" accept="image/*"><div class="ph-prev" id="phPrev">3 : 4</div><div id="phErr" style="color:var(--danger);min-height:18px"></div>
+      <div class="acts"><button class="sbtn dng" id="phDel" type="button">🗑 Remove · حذف</button><button class="sbtn" id="phCancel" type="button">Cancel · إلغاء</button><button class="sbtn pri" id="phSave" type="button">✔ Save · حفظ</button></div>`, () => {
+      $('phCancel').onclick = closeModal;
+      $('phFile').onchange = async () => { $('phErr').textContent = ''; try { data = await photoPrep($('phFile').files[0]); $('phPrev').innerHTML = `<img src="${data}">`; } catch (e) { data = ''; $('phErr').textContent = e.message; } };
+      $('phSave').onclick = async () => { if (!data) { $('phErr').textContent = 'Choose a picture first · اختر صورة أولًا'; return; } try { await photoSend(SHEET_ID, id, data); closeModal(); setStatus('✔ Photo saved · تم حفظ الصورة — ' + id, 'ok'); } catch (e) { $('phErr').textContent = e.message; } };
+      $('phDel').onclick = async () => { try { await photoSend(SHEET_ID, id, ''); closeModal(); setStatus('Photo removed · تم حذف الصورة — ' + id, 'ok'); } catch (e) { $('phErr').textContent = e.message; } };
+    });
+  }
+
   function drawList() {
     const f = filtered();
     $('list').innerHTML = f.map(s => {
@@ -1520,7 +1564,7 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
         <span class="id">${esc(s.id)}</span><span class="nm" title="${esc(s.name)}">${esc(s.name)}</span>
         <span class="tag">${warn}${s.hasAr ? '' : ' AR?'}</span>
         <span class="gp ${s.gpa == null ? 'none' : ''}">${s.gpa == null ? '—' : s.gpa.toFixed(2)}</span>
-        <button class="rowedit" type="button" data-edit="${esc(s.id)}" title="Enter grades · إدخال الدرجات">✏</button></label>`;
+        <button class="rowedit" type="button" data-edit="${esc(s.id)}" title="Enter grades · إدخال الدرجات">✏</button>${canPhoto() ? `<button class="rowphoto" type="button" data-photo="${esc(s.id)}" title="Photo · صورة">📷</button>` : ''}</label>`;
     }).join('') || '<div style="padding:14px;color:#64748b">Nothing found · لا توجد نتائج</div>';
     $('count').textContent = LANG === 'ar' ? selected.size + ' محدد / ' + f.length : selected.size + ' selected / ' + f.length;
     $('chkAll').checked = f.length > 0 && f.every(s => selected.has(s.id));
@@ -1531,7 +1575,7 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
     e.target.checked ? selected.add(id) : selected.delete(id);
     drawList();
   };
-  $('list').onclick = e => { const b = e.target.closest('[data-edit]'); if (b) { e.preventDefault(); openEditor(b.dataset.edit); } };
+  $('list').onclick = e => { const pb = e.target.closest('[data-photo]'); if (pb) { e.preventDefault(); const s = ALL.find(x => x.id === pb.dataset.photo); photoModal(pb.dataset.photo, s && s.name); return; } const b = e.target.closest('[data-edit]'); if (b) { e.preventDefault(); openEditor(b.dataset.edit); } };
   $('chkAll').onchange = e => { filtered().forEach(s => e.target.checked ? selected.add(s.id) : selected.delete(s.id)); drawList(); };
   $('btnClear').onclick = () => { selected.clear(); drawList(); };
 
@@ -1660,7 +1704,7 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
       <div class="head">
         <div class="en"><span class="l1">Awolia College</span><span class="l2">of Arabic Language and Literature</span><small>Awolia Asco, Addis Ababa, Ethiopia</small></div>
         <div class="logo"><img src="${logoSrc(c)}" alt=""></div>
-        <div class="ar arf"><span class="l1">كلية الأولية</span><span class="l2">للغة العربية وآدابها</span></div>
+        <div class="ar arf"><span class="l1">كلية الأولية</span><span class="l2">للغة العربية وآدابها</span><small>أولية أسكو، أديس أبابا، إثيوبيا</small></div>
       </div>`;
   }
   const f2 = (v, show) => (show && v !== null && v !== undefined && v !== '') ? Number(v).toFixed(2) : '';
@@ -2286,6 +2330,8 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
       <h3 class="rg-sub">Date of birth <span class="arx">تاريخ الميلاد</span></h3>
       <div class="rg-grid"><div class="fld"><label>Gregorian date <span class="arx">التاريخ الميلادي</span></label><input type="date" id="rsDob"></div></div>
       <div id="rsHij"></div>
+      <h3 class="rg-sub">Photo <span class="arx">الصورة</span></h3>
+      <div class="rg-grid"><div class="fld"><label>Student photo (optional) <span class="arx">صورة الطالب (اختياري)</span></label><input type="file" id="rsPhoto" accept="image/*"></div></div>
       <div class="rg-act"><button class="btn" id="rsSubmit" type="button">✔ Submit · إرسال</button><span id="rsMsg" class="rg-m"></span></div></div>`;
     host.insertAdjacentHTML('beforeend', rgUploadHtml()); rgUploadWire(host);
     $('rsDob').oninput = rgDob; rgDob();
@@ -2294,8 +2340,10 @@ table.ic td.pin-x{background:#8fb8f5!important;box-shadow:inset 0 0 0 2px #1d4ed
       try {
         const r = await call('student_add', { sid: g('rsSheet'), id: g('rsId'), first: g('rsF'), middle: g('rsM'), last: g('rsL'), firstAr: g('rsFa'), middleAr: g('rsMa'), lastAr: g('rsLa'), sex: g('rsSex'), dob: RG.dobG, dobAr: RG.dobH });
         ss.set('rg_sid', g('rsSheet'));
+        let phNote = '';
+        if ($('rsPhoto').files[0]) { try { await photoSend(g('rsSheet'), r.id, await photoPrep($('rsPhoto').files[0])); phNote = ' · 📷 ✔'; } catch (pe) { phNote = ' · 📷 ✗ ' + pe.message; } $('rsPhoto').value = ''; }
         ['rsId', 'rsF', 'rsM', 'rsL', 'rsFa', 'rsMa', 'rsLa', 'rsDob'].forEach(i => { $(i).value = ''; }); $('rsSex').value = ''; rgDob();
-        $('rsMsg').innerHTML = rgMsg('✔ Submitted · تم الإرسال — ' + r.id + ' · ' + r.name);
+        $('rsMsg').innerHTML = rgMsg('✔ Submitted · تم الإرسال — ' + r.id + ' · ' + r.name + phNote);
         $('rsF').focus();
       } catch (e) { $('rsMsg').innerHTML = rgMsg('', e.message); }
     };
