@@ -961,7 +961,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     const btn = (action !== 'log_event' && LAST_BTN && Date.now() - LAST_T < 30000 && document.body.contains(LAST_BTN)) ? LAST_BTN : null;
     if (btn) busyOn(btn);
     bar(1);
-    if (/^(save|save_bulk|student_add|student_add_many|student_update|sheet_save|sheet_save_many|sheet_delete|cfg_save|photo_save|courses_save|cert_save|ar_apply)$/.test(action)) LISTC = {};
+    if (/^(save|save_bulk|student_add|student_add_many|student_update|sheet_save|sheet_save_many|sheet_delete|cfg_save|photo_save|courses_save|courses_reset|cert_save|ar_apply)$/.test(action)) LISTC = {};
     try {
       let res;
       if (IN_GAS) res = await gas('rpc', req);
@@ -2358,14 +2358,14 @@ input,select,textarea{font-weight:600;border-width:2px;}
     host.innerHTML = '<div class="card">Loading… · جارٍ التحميل…</div>';
     try { SU.d = await call('cfg_get', { scope: SU.scope }); }
     catch (e) { host.innerHTML = `<div class="card" style="color:var(--danger)">${esc(e.message)}</div>`; return; }
-    if (SU.scope === 'ALL' && (SU.tab === 'courses' || SU.tab === 'idfmt')) SU.tab = 'fields';
+    if (SU.scope === 'ALL' && SU.tab === 'idfmt') SU.tab = 'fields';
     SU.g = null; SU.s = null; suDraw();
   }
 
   function suDraw() {
     const isAll = SU.scope === 'ALL', scopes = suScopes();
     const tabs = [['fields', '👤 Officials & dates', 'الأسماء والتواريخ'], ['grading', '📊 Grading criteria', 'معايير التقدير']];
-    if (!isAll) tabs.push(['courses', '📚 Courses & Cr.Hr', 'المقررات والساعات']);
+    tabs.push(['courses', '📚 Courses & Cr.Hr', 'المقررات والساعات']);
     if (!isAll) tabs.push(['idfmt', '🆔 Student ID', 'رقم الطالب']);
     tabs.push(['admins', '🏛 Registrar · Dean', 'المسجل · العميد'], ['dipscale', '⚖ Diploma criteria', 'معايير الدبلوم']);
     if (suAllowAll()) tabs.push(['certtext', '🏅 Certificate text', 'نص الشهادة']);
@@ -2381,10 +2381,10 @@ input,select,textarea{font-weight:600;border-width:2px;}
         </div>
         <div class="tabs" id="suTabs" style="margin-top:14px">${tabs.map(t => `<button type="button" data-act="tab" data-t="${t[0]}" class="${SU.tab === t[0] ? 'on' : ''}">${t[1]} <span class="arx">${t[2]}</span></button>`).join('')}</div>
         ${SU.msg ? `<div class="note okmsg" id="suMsg">${esc(SU.msg)}</div>` : '<div id="suMsg"></div>'}
-        <div id="suPane">${['admins', 'dipscale', 'certtext'].includes(SU.tab) ? '<div id="suExt"></div>' : SU.tab === 'idfmt' && !isAll ? suPaneIdFmt() : SU.tab === 'grading' ? suPaneGrading() : SU.tab === 'courses' && !isAll ? suPaneCourses() : suPaneFields()}</div>
+        <div id="suPane">${['admins', 'dipscale', 'certtext'].includes(SU.tab) || (SU.tab === 'courses' && isAll) ? '<div id="suExt"></div>' : SU.tab === 'idfmt' && !isAll ? suPaneIdFmt() : SU.tab === 'grading' ? suPaneGrading() : SU.tab === 'courses' && !isAll ? suPaneCourses() : suPaneFields()}</div>
       </div>`;
     SU.msg = '';
-    if (SU.tab === 'admins') rgAdmins($('suExt')); else if (SU.tab === 'dipscale') rgScale($('suExt')); else if (SU.tab === 'certtext') rgCert($('suExt'));
+    if (SU.tab === 'admins') rgAdmins($('suExt')); else if (SU.tab === 'dipscale') rgScale($('suExt')); else if (SU.tab === 'certtext') rgCert($('suExt')); else if (SU.tab === 'courses' && isAll) rgCourses($('suExt'));
   }
   const suErr = m => { const e = $('suMsg'); if (e) { e.className = 'note'; e.style.color = 'var(--danger)'; e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } };
   const suOwnBadge = k => `<span class="badge ${SU.d.own[k] ? '' : 'inh'}">${SU.d.own[k] ? 'Custom · مخصص' : 'Inherited · موروث'}</span>`;
@@ -2471,14 +2471,15 @@ input,select,textarea{font-weight:600;border-width:2px;}
   }
   function suPaneCourses() {
     suCoursesInit();
+    const dipB = /^diploma/.test(SU.d.type || ''), crMax = dipB ? 100 : 12;
     const others = SHEETS_ALL.filter(x => x.id !== SU.scope);
-    return `<div class="hint">Course title, code and <b>Cr.Hr</b> (0 = P/F, no credit) of every semester of this batch ${suOwnBadge('semesters')}. Courses are read from <b>consecutive columns</b> of the spreadsheet starting at the semester's first column — a new course uses the next column, so make sure that column is free.<br><span class="arx">اسم المقرر ورمزه وساعاته المعتمدة (0 = ناجح/راسب بلا ساعات) لكل فصل في هذه الدفعة. تُقرأ المقررات من أعمدة متتالية ابتداءً من العمود الأول للفصل — المقرر الجديد يستخدم العمود التالي فتأكد أنه فارغ.</span></div>
+    return `<div class="hint">Course title, code and <b>Cr.Hr</b> (0 = P/F, no credit; Diploma: weight, default 100) of every semester of this batch ${suOwnBadge('semesters')}. Courses are read from <b>consecutive columns</b> of the spreadsheet starting at the semester's first column — a new course uses the next column, so make sure that column is free.<br><span class="arx">اسم المقرر ورمزه وساعاته المعتمدة (0 = ناجح/راسب بلا ساعات) لكل فصل في هذه الدفعة. تُقرأ المقررات من أعمدة متتالية ابتداءً من العمود الأول للفصل — المقرر الجديد يستخدم العمود التالي فتأكد أنه فارغ.</span></div>
       ${others.length ? `<div class="frow" style="align-items:flex-end;margin-bottom:12px"><div class="fld" style="flex:2"><label>Copy the courses of another batch <span class="arx">نسخ مقررات دفعة أخرى</span></label><select id="suCopySel">${others.map(x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select></div><button class="sbtn" type="button" data-act="copy-courses">📋 Copy · نسخ</button></div>` : ''}
       ${SU.s.map((s, si) => `<div class="semcard" data-sem="${si}">
         <div class="frow" style="align-items:center"><h3 style="flex:1">SEMESTER ${esc(s.roman)} <span class="arf">${esc(s.ar)}</span></h3>
           <label style="font-size:12.5px">First column <span class="arx">العمود الأول</span> <input data-k="start" maxlength="3" value="${esc(s.start)}" style="width:62px;text-transform:uppercase;text-align:center"></label></div>
         <div class="tbwrap"><table class="tb"><thead><tr><th class="c">#</th><th>Course title <span class="arx">المقرر</span></th><th>Arabic title <span class="arx">العنوان بالعربية</span></th><th>Code <span class="arx">الرمز</span></th><th class="c">Cr.Hr <span class="arx">الساعات</span></th><th></th></tr></thead><tbody>
-        ${s.courses.map((c, ci) => `<tr data-crs><td class="c">${ci + 1}</td><td><input data-k="title" class="wide-in" value="${esc(c[0])}"></td><td><input data-k="ar" class="wide-in" dir="rtl" value="${esc(c[3] || '')}" placeholder="العنوان بالعربية"></td><td><input data-k="code" value="${esc(c[1])}" style="width:110px"></td><td class="c"><input data-k="cr" type="number" min="0" max="12" step="any" value="${esc(c[2])}" style="width:72px"></td><td><button class="sbtn dng" type="button" data-act="crs-del" data-s="${si}" data-c="${ci}">🗑</button></td></tr>`).join('')}
+        ${s.courses.map((c, ci) => `<tr data-crs><td class="c">${ci + 1}</td><td><input data-k="title" class="wide-in" value="${esc(c[0])}"></td><td><input data-k="ar" class="wide-in" dir="rtl" value="${esc(c[3] || '')}" placeholder="العنوان بالعربية"></td><td><input data-k="code" value="${esc(c[1])}" style="width:110px"></td><td class="c"><input data-k="cr" type="number" min="0" max="${crMax}" step="any" value="${esc(c[2])}" style="width:72px"></td><td><button class="sbtn dng" type="button" data-act="crs-del" data-s="${si}" data-c="${ci}">🗑</button></td></tr>`).join('')}
         </tbody></table></div><button class="sbtn" type="button" data-act="crs-add" data-s="${si}">➕ Add course · إضافة مقرر</button></div>`).join('')}
       <div class="semcard" id="arBox"><h3>🌐 Apply the Arabic course titles to other batches <span class="arx">تطبيق العناوين العربية على دفعات أخرى</span></h3>
         <div class="note" style="margin-top:0">Edit the Arabic titles above, then choose <b>all batches</b>, <b>one</b> batch or <b>a few</b>. Courses are matched by their English title; only the Arabic title changes. This batch is saved too. Other batches keep their own titles unless you tick them.<br><span class="arx">عدّل العناوين العربية أعلاه ثم اختر كل الدفعات أو دفعة واحدة أو عدة دفعات. تُطابَق المقررات بعنوانها الإنجليزي ويتغيّر العنوان العربي فقط.</span></div>
@@ -2543,7 +2544,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
 
     if (act === 'crs-add' || act === 'crs-del') {
       suCollectS(); const si = +b.dataset.s;
-      if (act === 'crs-add') SU.s[si].courses.push(['', '', 3, '']); else SU.s[si].courses.splice(+b.dataset.c, 1);
+      if (act === 'crs-add') SU.s[si].courses.push(['', '', /^diploma/.test(SU.d.type || '') ? 100 : 3, '']); else SU.s[si].courses.splice(+b.dataset.c, 1);
       return suRedrawPane();
     }
     if (act === 'copy-courses') {
@@ -2616,7 +2617,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
 
   /* ================= REGISTER: students · courses · admins · diploma scale ================= */
   const RG = { tab: 'students', sheets: null, cd: null, ctype: 'degree', dobG: '', dobH: '', scale: [] };
-  const RG_TABS = [['students', '👩‍🎓 Students <span class="arx">الطلاب</span>'], ['courses', '📚 Courses <span class="arx">المقررات</span>']];
+  const RG_TABS = [['students', '👩‍🎓 Students <span class="arx">الطلاب</span>']];   // Courses moved to Records Setup
   const rgMsg = (ok, err) => (ok ? `<span class="rg-ok">${esc(ok)}</span>` : '') + (err ? `<span class="rg-err">${esc(err)}</span>` : '');
   const TITLE_AR = { 'Registrar': 'المسجل', 'Department Head': 'رئيس القسم', 'Dean': 'العميد', 'Teacher': 'معلم', 'Data Entry': 'مدخل بيانات', 'Staff': 'موظف' };
 
@@ -2803,7 +2804,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
       </div>
       <div class="note">Up to ${d.max} courses per semester. ${dip ? 'Diploma: marks out of 100%; the last box is the weight (default 100).' : 'Degree: Cr.Hr of every course (0 = Pass/Fail).'} The Arabic title is printed next to the course on the transcript.<br>
         <span class="arx">حتى ${d.max} مقررًا في كل فصل. العنوان العربي يُطبع بجانب المقرر في السجل الأكاديمي.</span></div>
-      <div class="note">After Submit this becomes the default for every new batch; existing spreadsheets keep the courses they have. · بعد الإرسال يصبح هذا الافتراضي للدفعات الجديدة.</div>
+      <div class="note">After Submit this becomes the default for every batch that has no courses of its own (set a batch's own courses by choosing the batch above). Diploma: each semester takes 17 columns (14 course slots + Sum / Average / Rank). · بعد الإرسال يصبح هذا الافتراضي لكل دفعة ليس لها مقررات خاصة. الدبلوم: كل فصل 17 عمودًا.</div>
       <div class="rc-sem"><h3>Year ${ROMAN[RG.cy - 1]} · Semester ${esc(s.roman)} <span class="arx">${esc(s.ar)}</span> <span class="rc-n">${s.courses.length}/${d.max}</span></h3>
       ${s.courses.map((c, ci) => `<div class="rc-row"><span class="rc-no">${ci + 1}</span>
         <input class="rc-t" data-s="${si}" data-c="${ci}" data-k="0" value="${esc(c[0])}" placeholder="Course title (English)">
@@ -2812,8 +2813,8 @@ input,select,textarea{font-weight:600;border-width:2px;}
         <input class="rc-r" data-s="${si}" data-c="${ci}" data-k="2" type="number" min="0" max="${dip ? 100 : 12}" step="any" value="${esc(c[2])}" title="${dip ? 'Credit % (default 100)' : 'Cr.Hr (0 = P/F)'}">
         <button type="button" class="sbtn dng" data-del="${si}:${ci}">✕</button></div>`).join('')}
       <button type="button" class="sbtn" data-add="${si}" ${s.courses.length >= d.max ? 'disabled' : ''}>➕ Add course <span class="arx">إضافة مقرر</span></button></div>
-      <div class="rg-act"><button class="btn" id="rcSubmit" type="button">✔ Submit · إرسال</button><span id="rcMsg" class="rg-m">${msg || ''}</span></div></div>`;
-    $('rcType').onchange = () => { RG.ctype = $('rcType').value; renderRegister('courses'); };
+      <div class="rg-act"><button class="sbtn dng" id="rcReset" type="button">↺ Reset to built-in courses · استعادة المقررات الأصلية</button><button class="btn" id="rcSubmit" type="button">✔ Submit · إرسال</button><span id="rcMsg" class="rg-m">${msg || ''}</span></div></div>`;
+    $('rcType').onchange = () => { RG.ctype = $('rcType').value; rgCourses(host); };
     $('rcYear').onchange = () => { RG.cy = +$('rcYear').value; RG.cs = 1; rgCoursesDraw(host, ''); };
     $('rcSem').onchange = () => { RG.cs = +$('rcSem').value; rgCoursesDraw(host, ''); };
     host.oninput = e => { const t = e.target; if (t.dataset && t.dataset.k !== undefined && t.dataset.s !== undefined) RG.cd.semesters[+t.dataset.s].courses[+t.dataset.c][+t.dataset.k] = t.value; };
@@ -2821,6 +2822,11 @@ input,select,textarea{font-weight:600;border-width:2px;}
       const del = e.target.closest('[data-del]'), add = e.target.closest('[data-add]');
       if (del) { const [a, c] = del.dataset.del.split(':').map(Number), cs = RG.cd.semesters[a].courses; if (cs.length > 1) cs.splice(c, 1); rgCoursesDraw(host, ''); }
       else if (add) { RG.cd.semesters[+add.dataset.add].courses.push(['', '', dip ? 100 : 3, '']); rgCoursesDraw(host, ''); }
+      else if (e.target.id === 'rcReset') {
+        if (!confirm('Remove the default courses saved for this program and use the built-in ones? Batches that have their own courses are not changed. · حذف المقررات الافتراضية المحفوظة لهذا البرنامج؟ الدفعات التي لها مقررات خاصة لا تتغير.')) return;
+        try { RG.cd = await call('courses_reset', { type: RG.cd.type }); rgCoursesDraw(host, rgMsg('✔ Reset · تمت الاستعادة')); }
+        catch (err) { $('rcMsg').innerHTML = rgMsg('', err.message); }
+      }
       else if (e.target.id === 'rcSubmit') {
         try { RG.cd = await call('courses_save', { type: RG.cd.type, semesters: RG.cd.semesters.map(x => ({ courses: x.courses })) }); rgCoursesDraw(host, rgMsg('✔ Submitted · تم الإرسال')); }
         catch (err) { $('rcMsg').innerHTML = rgMsg('', err.message); }
