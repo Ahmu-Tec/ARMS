@@ -17,12 +17,25 @@ body::before{
     linear-gradient(135deg,rgba(255,255,255,.80),rgba(223,240,230,.74)),
     url("img.webp") center/cover no-repeat;
 }
-/* welcome / login page: the photo itself, with a green-navy veil */
+/* welcome / login page: the photo stays CRISP — only a soft dark glow sits
+   behind the text and a thin shade on the top / bottom edges */
 #loginView.login{
   background:
-    linear-gradient(135deg,rgba(7,108,42,.72) 0%,rgba(24,166,74,.50) 50%,rgba(32,6,112,.62) 100%),
+    radial-gradient(ellipse 62% 58% at 50% 50%,rgba(2,38,16,.58) 0%,rgba(2,38,16,.30) 55%,rgba(2,38,16,0) 100%),
+    linear-gradient(180deg,rgba(2,38,16,.50) 0%,rgba(2,38,16,0) 20%,rgba(2,38,16,0) 72%,rgba(2,38,16,.55) 100%),
     url("img.webp") center/cover no-repeat !important;
 }
+/* text stays readable on the sharp photo */
+#loginView .lp-hero > *,#loginView .lp-brand,#loginView .lp-brand b,#loginView .lp-brand small{
+  text-shadow:0 2px 4px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.65);
+}
+#loginView .wel-ar{ text-shadow:0 3px 0 #8d6618,0 0 24px rgba(0,0,0,.9) !important; }
+#loginView .wel-en,#loginView .col-en,#loginView .col-ar,#loginView .sys-en,#loginView .sys-ar{
+  text-shadow:0 2px 5px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75) !important;
+}
+#loginView .lp-hero .clock{ background:rgba(3,20,60,.72) !important; text-shadow:none; }
+#loginView .lp-hero .clock .k-time{ text-shadow:0 0 14px #fbd203; }
+#loginView .langtgl{ background:rgba(0,0,0,.35); }
 
 /* ---------- 2. Top bar ---------- */
 .appbar{
@@ -72,6 +85,21 @@ body::before{
 }
 @media (max-width:980px){
   .burger{ background:linear-gradient(135deg,#f9a825,#ffd54f) !important; color:#1a1a1a !important; border-color:#fff !important; }
+}
+
+/* "Staff" link tab (placed right after the Register tab) */
+#topnav a.tab-link{
+  display:inline-flex; align-items:center; gap:6px; text-decoration:none; white-space:nowrap;
+  color:#fff; font-weight:800; font-size:14.5px; padding:11px 20px;
+  border:2px solid rgba(255,255,255,.75); border-radius:14px;
+  box-shadow:0 5px 14px rgba(0,0,0,.35); transition:.15s;
+  background:linear-gradient(135deg,#ad1457,#ec407a);
+}
+#topnav a.tab-link:hover{ background:#fff; color:var(--navy); transform:translateY(-2px); }
+#topnav a.tab-link .arx{ opacity:.9; margin-inline-start:4px; }
+@media (max-width:980px){
+  #topnav a.tab-link{ display:none; width:min(80vw,320px); }
+  #topnav.open a.tab-link{ display:flex; }
 }
 
 /* ---------- 4. Cards, panels, buttons, tables ---------- */
