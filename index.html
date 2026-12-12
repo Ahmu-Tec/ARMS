@@ -623,6 +623,10 @@ h1,h2,h3{font-family:"Poppins",var(--f-en);}
 /* bigger photo box */
 .infobox{grid-template-columns:1.2fr 1fr 30mm!important;}
 .photo{height:38mm!important;}
+/* full student name on its own line, never cut off */
+.list label.row{flex-wrap:wrap;}
+.list label.row .id{flex:1;width:auto;}
+.list label.row .nm{order:9;flex:0 0 100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;padding-left:26px;font-size:13.5px;line-height:1.35;color:#10261c;}
 .list button.rowphoto{padding:3px 7px;font-size:12px;background:#e8f0fd;color:#2f5fb3;border:1px solid #b9cdee;border-radius:8px;}
 .ph-prev{width:150px;height:200px;border:2px dashed #2f5fb3;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f2f7ff;color:#2f5fb3;margin:8px 0;}
 .ph-prev img{width:100%;height:100%;object-fit:cover;}
@@ -736,6 +740,10 @@ input,select,textarea{font-weight:600;border-width:2px;}
 .sem table.dip5.nocode td:nth-child(3){font-size:8.8pt;font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sem table.dip5.nocode td:nth-child(4){white-space:nowrap}
 .sem table.dip5.nocode td.ar{white-space:normal;font-variant-numeric:normal;font-size:inherit;font-weight:normal;padding:0.2mm 1mm}
+.sem table.dip5.nocode col.c1{width:52%}.sem table.dip5.nocode col.c4{width:18%}.sem table.dip5.nocode col.c7{width:30%}
+.sem table.dip5.nocode.noar col.c1{width:74%}.sem table.dip5.nocode.noar col.c4{width:26%}
+.kv .nm span, .contstrip span:first-child, .cname { font-weight:bold; text-decoration:underline; }
+.cname .sid { font-size:11pt; margin-left:4mm; white-space:nowrap; display:inline-block; text-decoration:none; }
 </style>
 </head>
 <body class="lang-en">
@@ -814,7 +822,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     <small data-l="ar" dir="rtl">نظام إدارة السجلات الأكاديمية</small></div>
   </div>
   <button type="button" class="langtgl" aria-label="Language" title="EN ⇄ AR"><span class="lt-globe">🌐</span><span class="lt-box"><b class="lt-en">EN</b><b class="lt-ar">AR</b></span></button>
-  <div class="who"><div><b id="whoName"></b><small id="whoRole"></small></div><button id="btnPw" type="button" title="Change password · تغيير كلمة المرور">🔑</button><button id="btnOut" type="button">⎋ Logout <span class="arx">خروج</span></button></div>
+  <div class="who"><div><b id="whoName"></b><small id="whoRole"></small></div><button id="btnRefresh" type="button" title="Refresh · تحديث">🔄</button><button id="btnPw" type="button" title="Change password · تغيير كلمة المرور">🔑</button><button id="btnOut" type="button">⎋ Logout <span class="arx">خروج</span></button></div>
 </header>
 <nav class="topnav no-print" id="topnav">
   <button type="button" class="burger" id="navBurger">☰ <span id="navBurgerLbl">Menu</span> <span class="arx">القائمة</span></button>
@@ -1167,7 +1175,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     idleReset();
     if (Array.isArray(data.sheets)) SHEETS_ALL = data.sheets; else { try { SHEETS_ALL = await call('sheets'); } catch (e) { SHEETS_ALL = []; } }
     $('loginView').hidden = true; $('appView').hidden = false; document.body.classList.remove('is-login'); document.title = 'ARMS – Awolia College';
-    go(firstPg());
+    { const back = ss.get('acms_pg'); ss.set('acms_pg', ''); go(back && back !== 'edit' ? back : firstPg()); }
     if (ME.mustChange) pwModal(true);
   }
   $('lpLogin').onclick = () => setLoginMode(true);
@@ -1301,6 +1309,13 @@ input,select,textarea{font-weight:600;border-width:2px;}
     $('topnav').classList.remove('open'); $('ddFile').classList.remove('open'); $('ddFile').classList.toggle('on', pg === 'current' || pg === 'former');
     const cb = document.querySelector('#topnav button[data-pg].on'); if (cb && $('navBurgerLbl')) $('navBurgerLbl').textContent = cb.textContent.replace(/[\u0600-\u06FF]+/g, '').trim();
   }
+  $('btnRefresh').onclick = async () => {
+    $('btnRefresh').disabled = true;
+    try { await call('refresh'); } catch (e) {}
+    const on = document.querySelector('.pg.on');
+    ss.set('acms_pg', on && on.id === 'pgStudents' ? GROUP : on ? on.id.slice(2).toLowerCase() : '');
+    location.reload();
+  };
   $('navBurger').onclick = () => $('topnav').classList.toggle('open');
   $('ddT').onclick = e => { e.stopPropagation(); $('ddFile').classList.toggle('open'); };
   document.addEventListener('click', () => $('ddFile').classList.remove('open'));
@@ -2033,12 +2048,12 @@ input,select,textarea{font-weight:600;border-width:2px;}
   const isDiploma = d => { const c = (d && d.config) || {}; if (c.programType || c.type) return /diploma/i.test(c.programType || c.type); const cs = curSheet(); return /diploma/i.test((cs && cs.type) || c.program || ''); };
   function dipSemBlock(s) {
     const hasAr = s.courses.some(c => c.ar);
-    const rows = s.courses.map(c => `<tr><td>${c.no}</td><td class="t"><span class="tt">${esc(c.title)}</span></td><td>${c.mark === '' || c.mark == null ? '' : esc(c.mark)}</td><td>${esc(c.grade)}</td>${hasAr ? `<td class="ar arf"><span class="tt">${esc(c.ar)}</span></td>` : ''}</tr>`).join('');
-    const tot = (label, v, cls) => `<tr class="tot ${cls || ''}"><td colspan="2" class="l">${label}</td><td>${v == null ? '' : Number(v).toFixed(2)}</td><td></td>${hasAr ? '<td></td>' : ''}</tr>`;
+    const rows = s.courses.map(c => `<tr><td>${c.no}</td><td class="t"><span class="tt">${esc(c.title)}</span></td><td>${c.mark === '' || c.mark == null ? '' : esc(c.mark)}</td>${hasAr ? `<td class="ar arf"><span class="tt">${esc(c.ar)}</span></td>` : ''}</tr>`).join('');
+    const tot = (label, v, cls) => `<tr class="tot ${cls || ''}"><td colspan="2" class="l">${label}</td><td>${v == null ? '' : Number(v).toFixed(2)}</td>${hasAr ? '<td></td>' : ''}</tr>`;
     return `<div class="sem" style="--rows:${s.courses.length + 3}"><div class="sh"><span>SEMESTER ${s.roman}</span><span class="arf">${s.ar}</span></div>
-      <table class="dip5 nocode${hasAr ? '' : ' noar'}"><colgroup><col class="c0"><col class="c1"><col class="c4"><col class="c5">${hasAr ? '<col class="c7">' : ''}</colgroup>
-      <thead><tr><th>No</th><th>Course Title</th><th>Mark %</th><th>Grade</th>${hasAr ? '<th class="ar arf">المقرر</th>' : ''}</tr></thead>
-      <tbody>${rows}${tot('Semester Average', s.curGpa)}${tot('Previous Average', s.prevGpa)}${tot('Cumulative Average', s.cumGpa, 'cum')}</tbody></table></div>`;
+      <table class="dip5 nocode${hasAr ? '' : ' noar'}"><colgroup><col class="c0"><col class="c1"><col class="c4">${hasAr ? '<col class="c7">' : ''}</colgroup>
+      <thead><tr><th>No</th><th>Course Title</th><th>Mark %</th>${hasAr ? '<th class="ar arf">المقرر</th>' : ''}</tr></thead>
+      <tbody>${rows}${tot('Semester Average', s.curGpa)}${s.roman === 'I' ? '' : tot('Previous Average', s.prevGpa)}${tot('Cumulative Average', s.cumGpa, 'cum')}</tbody></table></div>`;
   }
   /* diploma grade scale: average (%) → grade, built from the Diploma scale (Register → Diploma scale) */
   function scaleDipHtml(ds) {
@@ -2109,7 +2124,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
             <div class="nm"><b>Name:</b><span>${esc(st.name)}</span></div>
             <div><b>Date of Birth:</b><span>${esc(st.dob)}</span><b style="margin-left:3mm">Sex:</b><span>${esc(st.sex)}</span></div>
             <div><b>Program:</b><span>${esc(c.program)}</span></div>
-            <div><b>Enrolment:</b><span>${esc(c.enrolment)}</span><b style="margin-left:3mm">Medium:</b><span>${esc(c.moi)}</span></div>
+            <div><b>Enrolment:</b><span>${esc(c.enrolment)}</span></div>
             <div><b>Admission Year:</b><span>${esc(c.admission)}</span></div>
           </div>
           <div class="kv arf">
@@ -2117,18 +2132,18 @@ input,select,textarea{font-weight:600;border-width:2px;}
             <div class="nm"><b>الاسم:</b><span>${esc(st.arabicName)}</span></div>
             <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr)}</span></div>
             <div><b>البرنامج:</b><span>${esc(c.programAr || 'بكلاريوس الآداب')}</span></div>
-            <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span><b style="margin-right:3mm">لغة التدريس:</b><span>العربية</span></div>
+            <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span></div>
           </div>
           <div class="photo">${st.photo ? `<img src="${esc(st.photo)}">` : 'PHOTO'}</div>
         </div>
-        <div class="cgpa"><span>${dip ? 'AVERAGE' : 'CGPA'}: ${cg}${dip && cg ? '%' : ''} ${cg ? '&nbsp;—&nbsp;' : ''}${esc(d.classification)}</span><span class="arf">${esc(d.classificationAr)}</span></div>
+        <div class="cgpa"><span>${dip ? 'Total Average' : 'CGPA'}: ${cg}${dip && cg ? '%' : ''} ${cg ? '&nbsp;—&nbsp;' : ''}${esc(d.classification)}</span><span class="arf">${esc(d.classificationAr)}</span></div>
 `;
     if (GR_SEL) {
       const pick = GR_SEL.slice().sort((x, y) => x - y).map(i => d.semesters[i]).filter(Boolean), last = pick[pick.length - 1] || {};
       const asTr = GR_TITLE !== 'grade';
       let top = topHtml;
       if (!asTr) top = top.replace('STUDENT TRANSCRIPT', 'GRADE REPORT').replace('شهادة تفاصيل', 'تقرير الدرجات');
-      top = top.replace(/<div class="cgpa">[\s\S]*?<\/span><\/div>/, `<div class="cgpa"><span>${asTr ? (dip ? 'AVERAGE' : 'CGPA') : (dip ? 'CUMULATIVE AVERAGE' : 'CUMULATIVE GPA')} (up to Semester ${esc(last.roman || '')}): ${last.cumGpa == null ? '' : Number(last.cumGpa).toFixed(2) + (dip ? '%' : '')}</span><span class="arf">المعدل التراكمي</span></div>`);
+      top = top.replace(/<div class="cgpa">[\s\S]*?<\/span><\/div>/, `<div class="cgpa"><span>${asTr ? (dip ? 'Total Average' : 'CGPA') : (dip ? 'CUMULATIVE AVERAGE' : 'CUMULATIVE GPA')} (up to Semester ${esc(last.roman || '')}): ${last.cumGpa == null ? '' : Number(last.cumGpa).toFixed(2) + (dip ? '%' : '')}</span><span class="arf">المعدل التراكمي</span></div>`);
       const pages = []; for (let i = 0; i < pick.length; i += 4) pages.push(pick.slice(i, i + 4));
       return pages.map((g, pi) => `<section class="page portrait"><div class="frame">${pi === 0 ? top : `${letterhead(c)}<div class="contstrip"><span>${esc(st.name)}</span><span>${esc(st.id)}</span><span class="arf" style="font-size:12pt">${esc(st.arabicName)}</span></div>`}<div class="sems${g.length <= 2 ? ' one' : ''}"${g.length === 1 ? ' style="grid-template-columns:1fr"' : ''}>${g.map(x => semBlock(x, dip)).join('')}</div>${pi === pages.length - 1 ? tailHtml(true) : ''}</div></section>`).join('');
     }
@@ -2146,7 +2161,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
             <div class="nm"><b>Name:</b><span>${esc(st.name)}</span></div>
             <div><b>Date of Birth:</b><span>${esc(st.dob)}</span><b style="margin-left:3mm">Sex:</b><span>${esc(st.sex)}</span></div>
             <div><b>Program:</b><span>${esc(c.program)}</span></div>
-            <div><b>Enrolment:</b><span>${esc(c.enrolment)}</span><b style="margin-left:3mm">Medium:</b><span>${esc(c.moi)}</span></div>
+            <div><b>Enrolment:</b><span>${esc(c.enrolment)}</span></div>
             <div><b>Admission Year:</b><span>${esc(c.admission)}</span></div>
           </div>
           <div class="kv arf">
@@ -2154,11 +2169,11 @@ input,select,textarea{font-weight:600;border-width:2px;}
             <div class="nm"><b>الاسم:</b><span>${esc(st.arabicName)}</span></div>
             <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr)}</span></div>
             <div><b>البرنامج:</b><span>${esc(c.programAr || 'بكلاريوس الآداب')}</span></div>
-            <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span><b style="margin-right:3mm">لغة التدريس:</b><span>العربية</span></div>
+            <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span></div>
           </div>
           <div class="photo">${st.photo ? `<img src="${esc(st.photo)}">` : 'PHOTO'}</div>
         </div>
-        <div class="cgpa"><span>${dip ? 'AVERAGE' : 'CGPA'}: ${cg}${dip && cg ? '%' : ''} ${cg ? '&nbsp;—&nbsp;' : ''}${esc(d.classification)}</span><span class="arf">${esc(d.classificationAr)}</span></div>
+        <div class="cgpa"><span>${dip ? 'Total Average' : 'CGPA'}: ${cg}${dip && cg ? '%' : ''} ${cg ? '&nbsp;—&nbsp;' : ''}${esc(d.classification)}</span><span class="arf">${esc(d.classificationAr)}</span></div>
         <div class="sems">${d.semesters.slice(0, 4).map(x => semBlock(x, dip)).join('')}</div>
         ${one ? tailHtml() : ''}
       </div></section>`;
@@ -2186,7 +2201,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
           <div class="a car arf r1"><h2>${v('certTitleAr', c.certTitleAr || 'شهادة بكلاريوس الآداب')}</h2></div>
           <div class="e cen r2">${v('certifyEn1', 'This is to certify that The College Academic Senate in its meeting held on')} <u>${esc(c.senateDate)}</u> ${v('certifyEn2', 'decided to award')}</div>
           <div class="a car arf r2">${v('certifyAr1', 'قرر المجلس العلمي للكلية في جلسته المنعقدة بتاريخ')} <u>${esc(c.senateDateAr)}</u> ${v('certifyAr2', 'منح الطالب/ة:')}</div>
-          <div class="e cen r3"><span class="cname">${esc(st.name)}</span></div>
+          <div class="e cen r3"><span class="cname">${esc(st.name)}<small class="sid">ID: ${esc(st.id)}</small></span></div>
           <div class="a car arf r3"><span class="cname">${esc(st.arabicName || st.name)}</span></div>
           <div class="e cen r4">${v('degPreEn', 'The')} <u>${v('degreeEn', c.degreeEn || 'Bachelor of Arts (BA)')}</u> ${v('degPostEn', 'in Arabic Language and Literature')}</div>
           <div class="a car arf r4">${v('awardAr', c.awardAr || 'درجة بكلاريوس في اللغة العربية وآدابها')}</div>
