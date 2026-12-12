@@ -824,6 +824,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     <div class="ddM">
       <button data-pg="current">📗 Current Students <span class="arx">الطلاب الحاليون</span></button>
       <button data-pg="former">🎓 Former Students <span class="arx">الطلاب السابقون</span></button>
+      <button data-pg="edit" hidden>✏️ Edit data <span class="arx">تعديل البيانات</span></button>
       <button data-pg="list" hidden>📋 Student List <span class="arx">قائمة الطلاب</span></button>
     </div></div>
   <button data-pg="incomplete" hidden>⏳ Incomplete <span class="arx">غير مكتمل</span></button>
@@ -844,6 +845,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
 <div id="pgIncomplete" class="pg no-print"><div class="wrap"></div></div>
 <div id="pgHome" class="pg no-print"><div class="wrap"></div></div>
 <div id="pgList" class="pg no-print"><div class="wrap"></div></div>
+  <div id="pgEdit" class="pg no-print"><div class="wrap"></div></div>
 <main class="lp-out" id="lpOut"></main>
 
 
@@ -1149,6 +1151,8 @@ input,select,textarea{font-weight:600;border-width:2px;}
   function firstPg() { const p = k => ME.role === 'super' || ME.perms.includes(k); if (p('viewCurrent') || p('viewFormer')) return 'home'; return p('viewCurrent') ? 'current' : p('viewFormer') ? 'former' : ME.role === 'super' ? 'users' : p('register') ? 'register' : p('editConfig') ? 'setup' : 'current'; }
   async function enter(data) {
     ME = data.user; SETTINGS = data.settings || SETTINGS; HJ.adj = SETTINGS.hijriAdjust || 0;
+    const implied = { view: ['viewCurrent', 'viewFormer'], edit: ['editGrades', 'editData'], add: ['register'] };
+    Object.keys(implied).forEach(k => { if (ME.perms.includes(k)) ME.perms = ME.perms.concat(implied[k]); });
     $('whoName').textContent = ME.name; $('whoRole').textContent = roleLbl(ME) + ' · ' + ME.username;
     const p = k => ME.role === 'super' || ME.perms.includes(k);
     $('btnTranscript').hidden = !p('transcript'); $('btnCertificate').hidden = !p('certificate');
@@ -1158,7 +1162,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     const nav = k => document.querySelector(`#topnav [data-pg="${k}"]`);
     nav('former').hidden = !p('viewFormer'); nav('current').hidden = !p('viewCurrent'); $('ddFile').hidden = !(p('viewFormer') || p('viewCurrent'));
     nav('users').hidden = nav('settings').hidden = ME.role !== 'super';
-    nav('home').hidden = nav('list').hidden = !(p('viewCurrent') || p('viewFormer')); nav('setup').hidden = !p('editConfig'); nav('register').hidden = !p('register');
+    nav('home').hidden = nav('list').hidden = !(p('viewCurrent') || p('viewFormer')); nav('edit').hidden = !p('editData'); nav('setup').hidden = !p('editConfig'); nav('register').hidden = !p('register');
     nav('incomplete').hidden = !(p('viewCurrent') || p('viewFormer'));
     idleReset();
     if (Array.isArray(data.sheets)) SHEETS_ALL = data.sheets; else { try { SHEETS_ALL = await call('sheets'); } catch (e) { SHEETS_ALL = []; } }
@@ -1293,6 +1297,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     else if (pg === 'incomplete') renderIncomplete();
     else if (pg === 'home') renderHome();
     else if (pg === 'list') renderList();
+    else if (pg === 'edit') renderEdit();
     $('topnav').classList.remove('open'); $('ddFile').classList.remove('open'); $('ddFile').classList.toggle('on', pg === 'current' || pg === 'former');
     const cb = document.querySelector('#topnav button[data-pg].on'); if (cb && $('navBurgerLbl')) $('navBurgerLbl').textContent = cb.textContent.replace(/[\u0600-\u06FF]+/g, '').trim();
   }
@@ -1429,6 +1434,32 @@ input,select,textarea{font-weight:600;border-width:2px;}
     body.innerHTML = `<div class="note"><b>${rows.length}</b> student(s) · طالب &nbsp;|&nbsp; ♂ Male · ذكر: <b>${male}</b> &nbsp; ♀ Female · أنثى: <b>${fem}</b></div>
       <div class="ic-wrap ls-wrap"><table class="ic ls"><thead>${hdr}<tr>${ord.map((i, k) => `<th class="${stick(k).trim()}">${esc(last[i])}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr>${ord.map((i, k) => `<td class="${k < 3 && k !== 1 ? 'n' : ''}${stick(k)}">${esc(r[i])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${ord.length}">Nothing found · لا توجد نتائج</td></tr>`}</tbody></table></div>`;
+    lsButtons();
+  }
+  /* actions on the student list */
+  async function lsAct(a, id) {
+    const sid = LS.sid;
+    if (a === 'edit') { Object.assign(EDD, { tab: 'stu', sid: sid, id: id, cur: null }); go('edit'); }
+    else if (a === 'grades') {
+      const s = SHEETS_ALL.find(x => x.id === sid); if (!s) return;
+      ss.set('sid_' + s.group, sid); go(s.group);
+      setTimeout(() => openEditor(id), 300);
+    } else if (confirm('Delete student ' + id + '? · هل تريد حذف الطالب؟')) {
+      try { await call('student_delete', { sid: sid, id: id }); lsLoad(); } catch (e) { alert(e.message); }
+    }
+  }
+  function lsButtons() {
+    const d = LS.data, body = $('lsBody'), has = k => ME.role === 'super' || ME.perms.includes(k);
+    const btns = [['editData', 'edit', '✏️'], ['editGrades', 'grades', '📝'], ['delete', 'del', '🗑']].filter(b => has(b[0]));
+    if (!d || !btns.length) return;
+    const table = body.querySelector('table'); if (!table) return;
+    const th = document.createElement('th'); th.textContent = 'Edit · تعديل'; th.rowSpan = d.head.length; table.tHead.rows[0].appendChild(th);
+    const rows = lsRows();
+    [...table.tBodies[0].rows].forEach((tr, i) => {
+      if (!rows[i]) return;
+      const td = tr.insertCell(); td.style.whiteSpace = 'nowrap';
+      btns.forEach(b => { const x = document.createElement('button'); x.className = 'sbtn'; x.type = 'button'; x.textContent = b[2]; x.onclick = () => lsAct(b[1], String(rows[i][d.idIdx])); td.appendChild(x); });
+    });
   }
   function lsCsv() {
     const d = LS.data; if (!d) return;
@@ -1524,6 +1555,8 @@ input,select,textarea{font-weight:600;border-width:2px;}
   /* ---------- Users page (Super Admin) ---------- */
   const PERM_LBL = { viewCurrent: 'View current students · عرض الطلاب الحاليين', viewFormer: 'View former students · عرض الطلاب السابقين', transcript: 'Print Transcript · طباعة السجل الأكاديمي', certificate: 'Print Certificate · طباعة الشهادة', editGrades: 'Enter / edit grades · إدخال / تعديل الدرجات', editData: 'Edit student & certificate data · تعديل بيانات الطالب والشهادة', editConfig: 'Records Setup: names · dates · grading · courses · إعداد السجلات: الأسماء · التواريخ · التقدير · المقررات' };
   const PERM_SHORT = { viewCurrent: '📗 Current · الحالي', viewFormer: '🎓 Former · السابق', transcript: '📄 Transcript', certificate: '🏅 Certificate', editGrades: '✏️ Grades · الدرجات', editConfig: '📝 Setup · الإعداد', editData: '✏️ Edit data · تعديل' };
+  Object.assign(PERM_LBL, { view: 'View · عرض', add: 'Add · إضافة', edit: 'Edit · تعديل', delete: 'Delete · حذف' });
+  Object.assign(PERM_SHORT, { view: '👁 View', add: '➕ Add', edit: '✏️ Edit', delete: '🗑 Delete' });
   PERM_LBL.register = 'Register: students · courses · admins · التسجيل: الطلاب · المقررات · الإداريون'; PERM_SHORT.register = '🗂 Register · التسجيل';
   let USERS = [];
   async function renderUsers() {
