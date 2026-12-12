@@ -729,6 +729,13 @@ input,select,textarea{font-weight:600;border-width:2px;}
   .appbar .lg{ width:48px; height:48px; }
   .topnav{ padding-inline-start:10px !important; }
 }
+
+/* Diploma transcript: no course code column (No · Title · Mark % · Grade · Arabic) */
+.sem table.dip5.nocode col.c0{width:6%}.sem table.dip5.nocode col.c1{width:38%}.sem table.dip5.nocode col.c4{width:13%}.sem table.dip5.nocode col.c5{width:20%}.sem table.dip5.nocode col.c7{width:23%}
+.sem table.dip5.nocode.noar col.c1{width:52%}.sem table.dip5.nocode.noar col.c4{width:19%}.sem table.dip5.nocode.noar col.c5{width:23%}
+.sem table.dip5.nocode td:nth-child(3){font-size:8.8pt;font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sem table.dip5.nocode td:nth-child(4){white-space:nowrap}
+.sem table.dip5.nocode td.ar{white-space:normal;font-variant-numeric:normal;font-size:inherit;font-weight:normal;padding:0.2mm 1mm}
 </style>
 </head>
 <body class="lang-en">
@@ -1993,11 +2000,11 @@ input,select,textarea{font-weight:600;border-width:2px;}
   const isDiploma = d => { const c = (d && d.config) || {}; if (c.programType || c.type) return /diploma/i.test(c.programType || c.type); const cs = curSheet(); return /diploma/i.test((cs && cs.type) || c.program || ''); };
   function dipSemBlock(s) {
     const hasAr = s.courses.some(c => c.ar);
-    const rows = s.courses.map(c => `<tr><td>${c.no}</td><td class="t"><span class="tt">${esc(c.title)}</span></td><td>${esc(c.code)}</td><td>${c.mark === '' || c.mark == null ? '' : esc(c.mark)}</td><td>${esc(c.grade)}</td>${hasAr ? `<td class="ar arf"><span class="tt">${esc(c.ar)}</span></td>` : ''}</tr>`).join('');
-    const tot = (label, v, cls) => `<tr class="tot ${cls || ''}"><td colspan="3" class="l">${label}</td><td>${v == null ? '' : Number(v).toFixed(2)}</td><td></td>${hasAr ? '<td></td>' : ''}</tr>`;
+    const rows = s.courses.map(c => `<tr><td>${c.no}</td><td class="t"><span class="tt">${esc(c.title)}</span></td><td>${c.mark === '' || c.mark == null ? '' : esc(c.mark)}</td><td>${esc(c.grade)}</td>${hasAr ? `<td class="ar arf"><span class="tt">${esc(c.ar)}</span></td>` : ''}</tr>`).join('');
+    const tot = (label, v, cls) => `<tr class="tot ${cls || ''}"><td colspan="2" class="l">${label}</td><td>${v == null ? '' : Number(v).toFixed(2)}</td><td></td>${hasAr ? '<td></td>' : ''}</tr>`;
     return `<div class="sem" style="--rows:${s.courses.length + 3}"><div class="sh"><span>SEMESTER ${s.roman}</span><span class="arf">${s.ar}</span></div>
-      <table class="dip5${hasAr ? '' : ' noar'}"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c4"><col class="c5">${hasAr ? '<col class="c7">' : ''}</colgroup>
-      <thead><tr><th>No</th><th>Course Title</th><th>Code</th><th>Mark %</th><th>Grade</th>${hasAr ? '<th class="ar arf">المقرر</th>' : ''}</tr></thead>
+      <table class="dip5 nocode${hasAr ? '' : ' noar'}"><colgroup><col class="c0"><col class="c1"><col class="c4"><col class="c5">${hasAr ? '<col class="c7">' : ''}</colgroup>
+      <thead><tr><th>No</th><th>Course Title</th><th>Mark %</th><th>Grade</th>${hasAr ? '<th class="ar arf">المقرر</th>' : ''}</tr></thead>
       <tbody>${rows}${tot('Semester Average', s.curGpa)}${tot('Previous Average', s.prevGpa)}${tot('Cumulative Average', s.cumGpa, 'cum')}</tbody></table></div>`;
   }
   /* diploma grade scale: average (%) → grade, built from the Diploma scale (Register → Diploma scale) */
@@ -2249,7 +2256,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
     const sems = d.semesters.map((s, si) => `
       <div class="ed-sem"><h3><span>SEMESTER ${s.roman}</span><span>GPA <b id="sg-${si}">—</b></span></h3>
         <table><thead><tr><th>#</th><th style="text-align:left">Course</th>${dip ? '' : '<th>CR</th>'}<th>Mark / Grade</th><th>Gr</th><th>Pts</th></tr></thead>
-        <tbody>${s.courses.map((c, ci) => `<tr><td>${c.no}</td><td class="t">${esc(c.title)}<small>${esc(c.code)}</small></td>${dip ? '' : `<td>${esc(c.cr)}</td>`}
+        <tbody>${s.courses.map((c, ci) => `<tr><td>${c.no}</td><td class="t">${esc(c.title)}${dip ? '' : `<small>${esc(c.code)}</small>`}</td>${dip ? '' : `<td>${esc(c.cr)}</td>`}
           <td><input class="g" data-s="${si}" data-c="${ci}" value="${esc(c.raw || '')}" maxlength="6" autocomplete="off"></td>
           <td class="lt" id="lt-${si}-${ci}"></td><td id="pt-${si}-${ci}"></td></tr>`).join('')}</tbody>
         <tfoot><tr><td colspan="2" style="text-align:right"><span ${dip ? 'hidden' : ''}>Credit: <span id="sk-${si}"></span></span></td><td colspan="${dip ? 3 : 4}" style="text-align:right">Cumulative GPA: <span id="sc-${si}">—</span></td></tr></tfoot></table></div>`).join('');
@@ -2473,13 +2480,13 @@ input,select,textarea{font-weight:600;border-width:2px;}
     suCoursesInit();
     const dipB = /^diploma/.test(SU.d.type || ''), crMax = dipB ? 100 : 12;
     const others = SHEETS_ALL.filter(x => x.id !== SU.scope);
-    return `<div class="hint">Course title, code and <b>Cr.Hr</b> (0 = P/F, no credit; Diploma: weight, default 100) of every semester of this batch ${suOwnBadge('semesters')}. Courses are read from <b>consecutive columns</b> of the spreadsheet starting at the semester's first column — a new course uses the next column, so make sure that column is free.<br><span class="arx">اسم المقرر ورمزه وساعاته المعتمدة (0 = ناجح/راسب بلا ساعات) لكل فصل في هذه الدفعة. تُقرأ المقررات من أعمدة متتالية ابتداءً من العمود الأول للفصل — المقرر الجديد يستخدم العمود التالي فتأكد أنه فارغ.</span></div>
+    return `<div class="hint">Course title, ${dipB ? '' : 'code and '}<b>${dipB ? 'weight' : 'Cr.Hr'}</b> (0 = P/F, no credit; Diploma: weight, default 100) of every semester of this batch ${suOwnBadge('semesters')}. Courses are read from <b>consecutive columns</b> of the spreadsheet starting at the semester's first column — a new course uses the next column, so make sure that column is free.<br><span class="arx">اسم المقرر ورمزه وساعاته المعتمدة (0 = ناجح/راسب بلا ساعات) لكل فصل في هذه الدفعة. تُقرأ المقررات من أعمدة متتالية ابتداءً من العمود الأول للفصل — المقرر الجديد يستخدم العمود التالي فتأكد أنه فارغ.</span></div>
       ${others.length ? `<div class="frow" style="align-items:flex-end;margin-bottom:12px"><div class="fld" style="flex:2"><label>Copy the courses of another batch <span class="arx">نسخ مقررات دفعة أخرى</span></label><select id="suCopySel">${others.map(x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select></div><button class="sbtn" type="button" data-act="copy-courses">📋 Copy · نسخ</button></div>` : ''}
       ${SU.s.map((s, si) => `<div class="semcard" data-sem="${si}">
         <div class="frow" style="align-items:center"><h3 style="flex:1">SEMESTER ${esc(s.roman)} <span class="arf">${esc(s.ar)}</span></h3>
           <label style="font-size:12.5px">First column <span class="arx">العمود الأول</span> <input data-k="start" maxlength="3" value="${esc(s.start)}" style="width:62px;text-transform:uppercase;text-align:center"></label></div>
-        <div class="tbwrap"><table class="tb"><thead><tr><th class="c">#</th><th>Course title <span class="arx">المقرر</span></th><th>Arabic title <span class="arx">العنوان بالعربية</span></th><th>Code <span class="arx">الرمز</span></th><th class="c">Cr.Hr <span class="arx">الساعات</span></th><th></th></tr></thead><tbody>
-        ${s.courses.map((c, ci) => `<tr data-crs><td class="c">${ci + 1}</td><td><input data-k="title" class="wide-in" value="${esc(c[0])}"></td><td><input data-k="ar" class="wide-in" dir="rtl" value="${esc(c[3] || '')}" placeholder="العنوان بالعربية"></td><td><input data-k="code" value="${esc(c[1])}" style="width:110px"></td><td class="c"><input data-k="cr" type="number" min="0" max="${crMax}" step="any" value="${esc(c[2])}" style="width:72px"></td><td><button class="sbtn dng" type="button" data-act="crs-del" data-s="${si}" data-c="${ci}">🗑</button></td></tr>`).join('')}
+        <div class="tbwrap"><table class="tb"><thead><tr><th class="c">#</th><th>Course title <span class="arx">المقرر</span></th><th>Arabic title <span class="arx">العنوان بالعربية</span></th>${dipB ? '' : '<th>Code <span class="arx">الرمز</span></th>'}<th class="c">Cr.Hr <span class="arx">الساعات</span></th><th></th></tr></thead><tbody>
+        ${s.courses.map((c, ci) => `<tr data-crs><td class="c">${ci + 1}</td><td><input data-k="title" class="wide-in" value="${esc(c[0])}"></td><td><input data-k="ar" class="wide-in" dir="rtl" value="${esc(c[3] || '')}" placeholder="العنوان بالعربية"></td>${dipB ? '' : `<td><input data-k="code" value="${esc(c[1])}" style="width:110px"></td>`}<td class="c"><input data-k="cr" type="number" min="0" max="${crMax}" step="any" value="${esc(c[2])}" style="width:72px"></td><td><button class="sbtn dng" type="button" data-act="crs-del" data-s="${si}" data-c="${ci}">🗑</button></td></tr>`).join('')}
         </tbody></table></div><button class="sbtn" type="button" data-act="crs-add" data-s="${si}">➕ Add course · إضافة مقرر</button></div>`).join('')}
       <div class="semcard" id="arBox"><h3>🌐 Apply the Arabic course titles to other batches <span class="arx">تطبيق العناوين العربية على دفعات أخرى</span></h3>
         <div class="note" style="margin-top:0">Edit the Arabic titles above, then choose <b>all batches</b>, <b>one</b> batch or <b>a few</b>. Courses are matched by their English title; only the Arabic title changes. This batch is saved too. Other batches keep their own titles unless you tick them.<br><span class="arx">عدّل العناوين العربية أعلاه ثم اختر كل الدفعات أو دفعة واحدة أو عدة دفعات. تُطابَق المقررات بعنوانها الإنجليزي ويتغيّر العنوان العربي فقط.</span></div>
@@ -2495,7 +2502,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
   function suCollectS() {
     SU.s = [...document.querySelectorAll('#suPane [data-sem]')].map((el, si) => ({
       roman: SU.s[si].roman, ar: SU.s[si].ar, start: el.querySelector('[data-k="start"]').value.trim().toUpperCase(),
-      courses: [...el.querySelectorAll('tr[data-crs]')].map(tr => [tr.querySelector('[data-k="title"]').value, tr.querySelector('[data-k="code"]').value, tr.querySelector('[data-k="cr"]').value, tr.querySelector('[data-k="ar"]').value])
+      courses: [...el.querySelectorAll('tr[data-crs]')].map(tr => [tr.querySelector('[data-k="title"]').value, (tr.querySelector('[data-k="code"]') || { value: '' }).value, tr.querySelector('[data-k="cr"]').value, tr.querySelector('[data-k="ar"]').value])
     }));
   }
   const suSemPayload = () => SU.s.map(s => ({ start: s.start, courses: s.courses.map(c => [String(c[0]).trim(), String(c[1]).trim(), String(c[2]).trim() === '' ? NaN : Number(c[2]), String(c[3] || '').trim()]) }));
@@ -2809,7 +2816,7 @@ input,select,textarea{font-weight:600;border-width:2px;}
       ${s.courses.map((c, ci) => `<div class="rc-row"><span class="rc-no">${ci + 1}</span>
         <input class="rc-t" data-s="${si}" data-c="${ci}" data-k="0" value="${esc(c[0])}" placeholder="Course title (English)">
         <input class="rc-t" dir="rtl" data-s="${si}" data-c="${ci}" data-k="3" value="${esc(c[3] || '')}" placeholder="عنوان المقرر بالعربية">
-        <input class="rc-c" data-s="${si}" data-c="${ci}" data-k="1" value="${esc(c[1])}" placeholder="Code · الرمز">
+        ${dip ? '' : `<input class="rc-c" data-s="${si}" data-c="${ci}" data-k="1" value="${esc(c[1])}" placeholder="Code · الرمز">`}
         <input class="rc-r" data-s="${si}" data-c="${ci}" data-k="2" type="number" min="0" max="${dip ? 100 : 12}" step="any" value="${esc(c[2])}" title="${dip ? 'Credit % (default 100)' : 'Cr.Hr (0 = P/F)'}">
         <button type="button" class="sbtn dng" data-del="${si}:${ci}">✕</button></div>`).join('')}
       <button type="button" class="sbtn" data-add="${si}" ${s.courses.length >= d.max ? 'disabled' : ''}>➕ Add course <span class="arx">إضافة مقرر</span></button></div>
