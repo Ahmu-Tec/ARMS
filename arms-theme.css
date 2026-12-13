@@ -147,3 +147,56 @@ table.tb th,table.ic th{ background:linear-gradient(135deg,#076c2a,#18a64a) !imp
   body::before{ display:none !important; }
   body{ background:#fff !important; }
 }
+
+/* ---------- 9. Print safety: NO extra blank pages before / after the transcript or certificate ----------
+   Cause: any visible box outside the printed pages (even an empty one, e.g. <main id="lpOut">) lies on the
+   default page, while every .page has a named page (portrait / landscape) -> the browser inserts a break
+   before and after the named pages. Fix: in print, only the chain body > #appView > #pgStudents > .stage > #output exists. */
+@media print{
+  html,body{ height:auto !important; min-height:0 !important; overflow:visible !important; background:#fff !important; margin:0 !important; padding:0 !important; }
+  body::before,body::after{ content:none !important; display:none !important; }
+  body > :not(#appView){ display:none !important; }
+  #appView > :not(#pgStudents){ display:none !important; }
+  #pgStudents > :not(.stage){ display:none !important; }
+  .stage > :not(#output){ display:none !important; }
+  #appView{ padding:0 !important; margin:0 !important; }
+  .layout,.stage{ min-height:0 !important; margin:0 !important; padding:0 !important; gap:0 !important; display:block !important; }
+  .card,.panel{ box-shadow:none !important; border:0 !important; background:transparent !important; }
+  #output{ display:block !important; margin:0 !important; padding:0 !important; min-height:0 !important; }
+  #output .page{ margin:0 !important; box-shadow:none !important; }
+}
+
+/* ---------- 10. Nicer dropdown (used with arms-select.js) ---------- */
+select.cs-native{ display:none !important; }
+.cs{ position:relative; width:100%; }
+.cs-btn{
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:start;
+  padding:12px 14px; border:2px solid var(--green-m,#18a64a); border-radius:14px;
+  background:linear-gradient(180deg,#fff,#f1f8f4); color:#10241a; font:800 15px var(--f-en,system-ui,sans-serif);
+  box-shadow:0 4px 12px rgba(8,60,30,.15); cursor:pointer; transition:.15s;
+}
+.cs-btn:hover{ box-shadow:0 6px 16px rgba(8,60,30,.25); }
+.cs-btn:disabled{ opacity:.55; cursor:not-allowed; }
+.cs.open .cs-btn{ border-color:#fbd203; box-shadow:0 0 0 4px rgba(251,210,3,.35); }
+.cs-lab{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cs-arrow{ color:#0b6b36; transition:transform .2s; font-size:18px; }
+.cs.open .cs-arrow{ transform:rotate(180deg); }
+.cs-list{
+  display:none; position:absolute; z-index:600; left:0; right:0; top:calc(100% + 6px);
+  margin:0; padding:6px; list-style:none; max-height:min(55vh,360px); overflow:auto;
+  background:linear-gradient(160deg,#05005c,#200670); border:2px solid #00ff88; border-radius:16px;
+  box-shadow:0 16px 36px rgba(0,0,0,.5);
+}
+.cs.open .cs-list{ display:block; }
+.cs-item{
+  display:flex; align-items:center; gap:10px; padding:12px 12px; min-height:44px; border-radius:10px;
+  color:#fff; font:700 14.5px var(--f-en,system-ui,sans-serif); cursor:pointer;
+}
+.cs-item + .cs-item{ margin-top:2px; }
+.cs-item:hover,.cs-item:active{ background:#00ff88; color:#000; }
+.cs-chk{ width:18px; text-align:center; color:#00ff88; visibility:hidden; font-weight:900; }
+.cs-item.on{ background:rgba(0,255,136,.18); }
+.cs-item.on .cs-chk{ visibility:visible; }
+.cs-item:hover .cs-chk{ color:#000; }
+.cs-txt{ flex:1; min-width:0; }
+.cs-list::-webkit-scrollbar{ width:8px; } .cs-list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.35); border-radius:8px; }
