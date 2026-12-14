@@ -670,8 +670,8 @@
   }
 
   /* ---------- Home dashboard ---------- */
+  let PROG = [];   // program types added in Settings
   const LV = { degree: 'Degree (R) · بكالوريوس', diploma_regular: 'Diploma (R) · دبلوم نظامي', diploma_extension: 'Diploma (W) · دبلوم انتساب' };
-    PROG.forEach(x => { LV[x.id] = esc(x.name); });
   const sbar = (lab, a, b, c) => { const t = Math.max(1, a + b); return `<div class="sb"><div class="sbl"><b>${lab}</b><span>${a + b}</span></div><div class="sbt"><i class="g" style="width:${a / t * 100}%"></i><i class="o" style="width:${b / t * 100}%"></i></div><div class="sbn"><span class="gk">✔ ${a}</span><span class="ok2">✖ ${b}</span>${c ? `<span>${c}</span>` : ''}</div></div>`; };
   const HOME_KEY = 'arms_home_v2';
   function homeDraw(host, B, staff, pending) {
@@ -990,7 +990,7 @@
     const body = $('setBody'); body.innerHTML = '<div class="card">Loading… · جارٍ التحميل…</div>';
     try {
       if (SET_TAB === 'perms') await setPerms(body);
-      else if (SET_TAB === 'sheets') await setSheets(body);
+      else if (SET_TAB === 'sheets') { await setSheets(body); progCard(body); }
       else if (SET_TAB === 'log') await setLog(body);
       else setGen(body);
     } catch (e) { body.innerHTML = `<div class="card" style="color:var(--danger)">${esc(e.message)}</div>`; }
@@ -1074,10 +1074,10 @@
   }
 
   const TYPE_LBL = { degree: 'Degree (BA) · 8 semesters · 8 فصول', diploma_regular: 'Diploma Regular · 4 semesters · 4 فصول', diploma_extension: 'Diploma Distance · 6 semesters · 6 فصول' };
-  let PROG = [];
   async function loadPrograms() {
     try { PROG = await call('programs'); } catch (e) { return; }
     Object.keys(TYPE_LBL).filter(k => /_c[a-z0-9]+$/.test(k)).forEach(k => delete TYPE_LBL[k]);
+    PROG.forEach(x => { LV[x.id] = esc(x.name); });
     PROG.forEach(x => { TYPE_LBL[x.id] = esc(x.name) + ' · ' + x.years * 2 + ' semesters'; });
   }
   function progCard(body) {
@@ -1097,7 +1097,6 @@
   }
   async function setSheets(body) {
     await loadPrograms();
-    setTimeout(() => progCard(body), 0);
     const all = await call('sheet_list');
     const typeOpts = Object.keys(TYPE_LBL).map(k => `<option value="${k}">${TYPE_LBL[k]}</option>`).join('');
     const row = (n, v) => { v = v || {}; return `<div class="shrow" data-n="${n}"><div class="shn">${n}</div>
