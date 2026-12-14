@@ -91,14 +91,14 @@
 <nav class="topnav no-print" id="topnav">
   <button type="button" class="burger" id="navBurger">☰ <span id="navBurgerLbl">Menu</span> <span class="arx">القائمة</span></button>
   <button data-pg="home" hidden>🏠 Home <span class="arx">الرئيسية</span></button>
-  <button data-pg="register" hidden>🗂 Register <span class="arx">التسجيل</span></button>
   <a class="tab-link" href="dash_admin.html">📊 Staff <span class="arx">الموظفون</span></a>
   <div class="dd" id="ddFile"><button type="button" class="ddT" id="ddT">📁 Academic Records <span class="arx">السجلات الأكاديمية</span> <i>▾</i></button>
     <div class="ddM">
       <button data-pg="current">📗 Current Students <span class="arx">الطلاب الحاليون</span></button>
       <button data-pg="former">🎓 Former Students <span class="arx">الطلاب السابقون</span></button>
       <button data-pg="edit" hidden>✏️ Edit data <span class="arx">تعديل البيانات</span></button>
-      <button data-pg="list" hidden>📋 Student List <span class="arx">قائمة الطلاب</span></button>
+      <button data-pg="register" hidden>🗂 Register <span class="arx">التسجيل</span></button>
+<button data-pg="list" hidden>📋 Student List <span class="arx">قائمة الطلاب</span></button>
     </div></div>
   <button data-pg="incomplete" hidden>⏳ Incomplete <span class="arx">غير مكتمل</span></button>
   <button data-pg="setup" hidden>📝 Records Setup <span class="arx">إعداد السجلات</span></button>
@@ -433,11 +433,12 @@
     $('btnHist').hidden = ME.role !== 'super';
     document.body.classList.toggle('noedit', !p('editGrades'));
     const nav = k => document.querySelector(`#topnav [data-pg="${k}"]`);
-    nav('former').hidden = !p('viewFormer'); nav('current').hidden = !p('viewCurrent'); $('ddFile').hidden = !(p('viewFormer') || p('viewCurrent'));
-    nav('users').hidden = nav('settings').hidden = ME.role !== 'super';
+    nav('former').hidden = !p('viewFormer'); nav('current').hidden = !p('viewCurrent'); $('ddFile').hidden = !(p('viewFormer') || p('viewCurrent') || p('register'));
+    nav('users').hidden = !p('manageUsers'); nav('settings').hidden = !(p('settings') || p('manageUsers'));
     nav('home').hidden = nav('list').hidden = !(p('viewCurrent') || p('viewFormer')); nav('edit').hidden = !p('editData'); nav('setup').hidden = !p('editConfig'); nav('register').hidden = !p('register');
     nav('incomplete').hidden = !(p('viewCurrent') || p('viewFormer'));
     idleReset();
+    await loadPrograms();
     if (Array.isArray(data.sheets)) SHEETS_ALL = data.sheets; else { try { SHEETS_ALL = await call('sheets'); } catch (e) { SHEETS_ALL = []; } }
     $('loginView').hidden = true; $('appView').hidden = false; document.body.classList.remove('is-login'); document.title = 'ARMS – Awolia College';
     { const back = ss.get('acms_pg'); ss.set('acms_pg', ''); go(back && back !== 'edit' ? back : firstPg()); }
@@ -670,6 +671,7 @@
 
   /* ---------- Home dashboard ---------- */
   const LV = { degree: 'Degree (R) · بكالوريوس', diploma_regular: 'Diploma (R) · دبلوم نظامي', diploma_extension: 'Diploma (W) · دبلوم انتساب' };
+    PROG.forEach(x => { LV[x.id] = esc(x.name); });
   const sbar = (lab, a, b, c) => { const t = Math.max(1, a + b); return `<div class="sb"><div class="sbl"><b>${lab}</b><span>${a + b}</span></div><div class="sbt"><i class="g" style="width:${a / t * 100}%"></i><i class="o" style="width:${b / t * 100}%"></i></div><div class="sbn"><span class="gk">✔ ${a}</span><span class="ok2">✖ ${b}</span>${c ? `<span>${c}</span>` : ''}</div></div>`; };
   const HOME_KEY = 'arms_home_v2';
   function homeDraw(host, B, staff, pending) {
@@ -678,7 +680,7 @@
     const lv = Object.keys(LV).map(k => { const a = ok.filter(b => b.type === k); return { k, done: sum(a, 'complete'), inc: sum(a, 'incomplete'), cur: sum(a.filter(b => b.group !== 'former'), 'total'), fo: sum(a.filter(b => b.group === 'former'), 'total') }; });
     const mx = Math.max(1, ...(staff || []).map(x => x.count));
     host.innerHTML = `<div class="hero"><h2>🏠 Welcome · مرحبًا ${esc(ME.name || '')}</h2><p>Awolia College of Arabic Language and Literature — ARMS</p>${pending ? '<p class="hl">⟳ Updating numbers… · جارٍ تحديث الأرقام…</p>' : ''}</div>
-      <div class="kpis">${kp(sum(ok, 'total'), 'Total students · إجمالي الطلاب', 'k1')}${kp(sum(ok.filter(b => b.group !== 'former'), 'total'), 'Current · الحاليون', 'k2')}${kp(sum(ok.filter(b => b.group === 'former'), 'total'), 'Former · السابقون', 'k3')}${kp(sum(ok, 'complete'), 'Results complete · مكتملة', 'k4')}${kp(sum(ok, 'incomplete'), 'Incomplete · غير مكتملة', 'k5')}</div>
+      <div class="kpis">${kp(sum(ok, 'total'), 'Total students · إجمالي الطلاب', 'k1')}${kp(sum(ok.filter(b => b.group !== 'former'), 'total'), 'Current · الحاليون', 'k2')}${kp(sum(ok.filter(b => b.group === 'former'), 'total'), 'Former · السابقون', 'k3')}${kp(sum(ok, 'complete'), 'Results complete · مكتملة', 'k4')}</div>
       <div class="card"><h3>🎓 By level (department) · حسب المستوى</h3>${lv.map(x => sbar(LV[x.k], x.done, x.inc, `Current ${x.cur} · Former ${x.fo}`)).join('')}<div class="note">✔ complete results · ✖ incomplete results · ✔ نتائج مكتملة · ✖ غير مكتملة</div></div>
       <div class="card"><h3>📚 By batch (admission year) · حسب الدفعة</h3>${ok.length ? ok.slice().sort((a, b) => a.label.localeCompare(b.label)).map(b => sbar(esc(b.label), b.complete, b.incomplete, `${esc(LV[b.type] || b.type)} · ${b.group === 'former' ? 'Former' : 'Current'}${b.failed ? ` · ⚠ ${b.failed} with F` : ''}`)).join('') : (pending ? '' : '<div class="note">No batches. · لا توجد دفعات.</div>')}${bad.map(b => `<div class="note">⚠ ${esc(b.label)}: ${esc(b.error)}</div>`).join('')}</div>
       ${staff ? `<div class="card"><h3>👥 Administrative staff · الموظفون الإداريون (${staff.reduce((a, x) => a + x.count, 0)})</h3>${staff.map(x => `<div class="sb"><div class="sbl"><b>${esc(x.title)}</b><span>${x.count}</span></div><div class="sbt"><i class="b" style="width:${x.count / mx * 100}%"></i></div></div>`).join('')}</div>` : ''}`;
@@ -736,7 +738,10 @@
   }
   /* column order: No · Name · ID · everything else of the sheet */
   function lsOrder(d) {
-    const n = d.head[0].length, first = [0, d.nameIdx, d.idIdx].filter((v, i, a) => v >= 0 && a.indexOf(v) === i);
+    const n = d.head[0].length, first = [0, d.idIdx, d.nameIdx, d.arIdx, d.sexIdx, d.dobIdx, d.dobArIdx].filter((v, i, a) => v >= 0 && a.indexOf(v) === i);
+    const last = d.head[d.head.length - 1];
+    [[d.idIdx, 'ID'], [d.nameIdx, 'Full Name (English)'], [d.arIdx, 'الاسم الكامل'], [d.sexIdx, 'Sex'], [d.dobIdx, 'Birth date (G.C)'], [d.dobArIdx, 'تاريخ الميلاد (هـ)']].forEach(x => { if (x[0] >= 0) last[x[0]] = x[1]; });
+    if (d.dobIdx >= 0 && d.dobArIdx >= 0) d.rows.forEach(r => { if (!r[d.dobArIdx]) r[d.dobArIdx] = hijri(r[d.dobIdx]); });
     return first.concat(Array.from({ length: n }, (_, i) => i).filter(i => first.indexOf(i) < 0));
   }
   function lsRows() {
@@ -759,18 +764,43 @@
   /* actions on the student list */
   async function lsAct(a, id) {
     const sid = LS.sid;
-    if (a === 'edit') { Object.assign(EDD, { tab: 'stu', sid: sid, rows: [], orig: {}, loaded: '', q: '', focus: id }); go('edit'); }
-    else if (a === 'grades') {
+    if (a === 'edit') {
       const s = SHEETS_ALL.find(x => x.id === sid); if (!s) return;
+      if (ME.role !== 'super' && !ME.perms.includes('editGrades')) { openModal('<div id="stuBox"></div><button class="btn ghost" type="button" onclick="document.getElementById(\'modalRoot\').innerHTML=\'\'">✕ Close · إغلاق</button>', null, 'wide'); return stuCard($('stuBox'), sid, id); }
       ss.set('sid_' + s.group, sid); go(s.group);
       setTimeout(() => openEditor(id), 300);
     } else if (confirm('Delete student ' + id + '? · هل تريد حذف الطالب؟')) {
       try { await call('student_delete', { sid: sid, id: id }); lsLoad(); } catch (e) { alert(e.message); }
     }
   }
+  /* GC date (dd/MM/yyyy or yyyy-MM-dd) -> Hijri (Umm al-Qura) dd-mm-yyyy هـ */
+  function isoDate(v) { v = String(v || '').trim(); let m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); m = /^\d{4}-\d{2}-\d{2}/.exec(v); return m ? m[0] : ''; }
+  function hijri(v) {
+    const iso = isoDate(v); if (!iso) return '';
+    const p = {}; new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(iso + 'T12:00:00Z')).forEach(x => { p[x.type] = x.value; });
+    return p.day + '-' + p.month + '-' + parseInt(p.year, 10) + ' هـ';
+  }
+  async function stuCard(box, sid, id) {
+    box.className = 'semcard'; box.textContent = 'Loading… · جارٍ التحميل…';
+    let d; try { d = await call('student_get', { sid: sid, id: id }); } catch (e) { box.textContent = e.message; return; }
+    const f = (k, label, extra) => `<div class="fld"><label>${label}</label><input data-st="${k}" ${extra || ''} value="${esc(d[k] || '')}"></div>`;
+    const sex = /^f/i.test(d.sex) ? 'F' : /^m/i.test(d.sex) ? 'M' : '';
+    box.innerHTML = `<div class="rg-grid">${f('name', 'Full Name (English)')}${f('arabicName', 'الاسم الكامل', 'dir="rtl"')}
+      <div class="fld"><label>Sex · الجنس</label><select data-st="sex"><option value=""></option><option ${sex === 'M' ? 'selected' : ''}>M</option><option ${sex === 'F' ? 'selected' : ''}>F</option></select></div>
+      <div class="fld"><label>Birth date (G.C)</label><input type="date" data-st="dob" value="${isoDate(d.dob)}"></div>${f('dobAr', 'تاريخ الميلاد (هـ)', 'dir="rtl" readonly')}</div>
+      <button class="sbtn pri" type="button">✔ Save personal data · حفظ البيانات</button> <span></span>`;
+    const q = k => box.querySelector(`[data-st="${k}"]`), changed = {};
+    if (!q('dobAr').value) { q('dobAr').value = hijri(d.dob); if (q('dobAr').value) changed.dobAr = 1; }
+    box.oninput = box.onchange = e => { const k = e.target.dataset.st; if (!k) return; changed[k] = 1; if (k === 'dob') { q('dobAr').value = hijri(q('dob').value); changed.dobAr = 1; } };
+    box.querySelector('button').onclick = async () => {
+      const fields = {}, msg = box.querySelector('span');
+      Object.keys(changed).forEach(k => { let v = q(k).value.trim(); if (k === 'dob' && v) v = v.split('-').reverse().join('/'); fields[k] = v; });
+      try { await call('student_update', { sid: sid, id: id, fields: fields }); msg.textContent = '✔ Saved · تم الحفظ'; } catch (e) { msg.textContent = e.message; }
+    };
+  }
   function lsButtons() {
     const d = LS.data, body = $('lsBody'), has = k => ME.role === 'super' || ME.perms.includes(k);
-    const btns = [['editData', 'edit', '✏️'], ['editGrades', 'grades', '📝'], ['delete', 'del', '🗑']].filter(b => has(b[0]));
+    const btns = [[has('editData') ? 'editData' : 'editGrades', 'edit', '✏️'], ['delete', 'del', '🗑']].filter(b => has(b[0]));
     if (!d || !btns.length) return;
     const table = body.querySelector('table'); if (!table) return;
     const th = document.createElement('th'); th.textContent = 'Edit · تعديل'; th.rowSpan = d.head.length; table.tHead.rows[0].appendChild(th);
@@ -953,6 +983,9 @@
   $('setTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) renderSettings(b.dataset.t); };
   async function renderSettings(t) {
     SET_TAB = t || SET_TAB;
+    const has = k => ME.role === 'super' || ME.perms.includes(k);
+    if (!has('settings')) SET_TAB = 'perms'; else if (!has('manageUsers') && SET_TAB === 'perms') SET_TAB = 'sheets';
+    document.querySelectorAll('#setTabs button').forEach(b => { b.hidden = !has(b.dataset.t === 'perms' ? 'manageUsers' : 'settings'); });
     document.querySelectorAll('#setTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === SET_TAB));
     const body = $('setBody'); body.innerHTML = '<div class="card">Loading… · جارٍ التحميل…</div>';
     try {
@@ -965,7 +998,9 @@
 
   /* ---------- Permissions: pick the role / user, then tick View · Add · Edit · Delete for every function ---------- */
   const PM_COLS = [['view', '👁 View', 'عرض'], ['add', '➕ Add', 'إضافة'], ['edit', '✏️ Edit', 'تعديل'], ['delete', '🗑 Delete', 'حذف']];
-  const PM_ROWS = [   // [English, Arabic, { column: permission key }]
+  const PM_ROWS = [
+    ['👥 Users & permissions', 'المستخدمون والصلاحيات', { view: 'manageUsers' }],
+    ['⚙ Settings', 'الإعدادات', { view: 'settings' }],   // [English, Arabic, { column: permission key }]
     ['📗 Current students', 'الطلاب الحاليون', { view: 'viewCurrent' }],
     ['🎓 Former students', 'الطلاب السابقون', { view: 'viewFormer' }],
     ['📄 Transcript (open / print)', 'السجل الأكاديمي', { view: 'transcript' }],
@@ -1039,7 +1074,30 @@
   }
 
   const TYPE_LBL = { degree: 'Degree (BA) · 8 semesters · 8 فصول', diploma_regular: 'Diploma Regular · 4 semesters · 4 فصول', diploma_extension: 'Diploma Distance · 6 semesters · 6 فصول' };
+  let PROG = [];
+  async function loadPrograms() {
+    try { PROG = await call('programs'); } catch (e) { return; }
+    Object.keys(TYPE_LBL).filter(k => /_c[a-z0-9]+$/.test(k)).forEach(k => delete TYPE_LBL[k]);
+    PROG.forEach(x => { TYPE_LBL[x.id] = esc(x.name) + ' · ' + x.years * 2 + ' semesters'; });
+  }
+  function progCard(body) {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `<h3>🎓 Programs · البرامج (TTI …)</h3><div class="rg-grid">
+      <div class="fld"><label>Name · الاسم</label><input id="pgN" placeholder="TTI"></div><div class="fld"><label>الاسم بالعربية</label><input id="pgA" dir="rtl"></div>
+      <div class="fld"><label>Years · السنوات</label><select id="pgY"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div class="fld"><label>Grading · التقييم</label><select id="pgM"><option value="1">Marks /100 (Diploma)</option><option value="">Cr.Hr / GPA (Degree)</option></select></div></div>
+      <button class="sbtn pri" type="button" id="pgAdd">➕ Add · إضافة</button>
+      ${PROG.map(x => `<div style="margin-top:8px">${esc(x.name)} — ${x.years} year(s) <button class="sbtn dng" type="button" data-pdel="${x.id}">🗑</button></div>`).join('')}`;
+    body.prepend(d);
+    const run = async (a, q) => { try { await call(a, q); await renderSettings('sheets'); } catch (e) { alert(e.message); } };
+    d.onclick = e => {
+      if (e.target.id === 'pgAdd') run('program_add', { name: $('pgN').value, nameAr: $('pgA').value, years: $('pgY').value, marks: !!$('pgM').value });
+      else if (e.target.dataset.pdel && confirm('Delete this program? · حذف البرنامج؟')) run('program_delete', { id: e.target.dataset.pdel });
+    };
+  }
   async function setSheets(body) {
+    await loadPrograms();
+    setTimeout(() => progCard(body), 0);
     const all = await call('sheet_list');
     const typeOpts = Object.keys(TYPE_LBL).map(k => `<option value="${k}">${TYPE_LBL[k]}</option>`).join('');
     const row = (n, v) => { v = v || {}; return `<div class="shrow" data-n="${n}"><div class="shn">${n}</div>
@@ -1266,7 +1324,7 @@
     }).catch(e => setStatus(e.message, 'err'));
   }
   const landLbl = () => { $('btnLand').textContent = LAND ? '↕ Portrait (auto)' : '↔ Force landscape'; };
-  landLbl();
+  LAND = false; landLbl();
   $('btnLand').onclick = () => { LAND = !LAND; ss.set('arms_land', LAND ? '1' : '0'); landLbl(); if (LAST_OUT && $('output').querySelector('.page')) load(LAST_OUT.kind, LAST_OUT.ids); };
   $('btnTranscript').onclick = () => { GR_SEL = null; load('transcript'); };
   $('btnCertificate').onclick = () => { GR_SEL = null; load('certificate'); };
@@ -1321,7 +1379,7 @@
 
   /* ================= SELECTED SEMESTERS (students who left after 1, 2 … semesters) ================= */
   $('btnGrade').onclick = () => {
-    const t = (curSheet() || {}).type || 'degree', n = t === 'degree' ? 8 : t === 'diploma_extension' ? 6 : 4, R = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+    const t = (curSheet() || {}).type || 'degree', n = (PROG.find(x => x.id === t) || {}).years * 2 || (t === 'degree' ? 8 : t === 'diploma_extension' ? 6 : 4), R = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
     openModal(`<h3>📊 Selected semesters · الفصول المختارة</h3><div class="note">Only the semesters you tick are printed (for a student who studied one or two semesters and left). Four semesters fit one page; more continue on the next page. The CGPA shown is the cumulative GPA up to the last ticked semester. · تُطبع الفصول المحددة فقط.</div>
       ${Array.from({ length: n }, (_, i) => `<label class="chk"><input type="checkbox" class="grc" value="${i}" ${(GR_SEL ? GR_SEL.includes(i) : n <= 4) ? 'checked' : ''}> Semester ${R[i]} · الفصل ${i + 1}</label>`).join('')}
       <div style="margin:6px 0"><button class="sbtn" id="grAll" type="button">All · الكل</button> <button class="sbtn" id="grNone" type="button">None · لا شيء</button></div>
@@ -1428,12 +1486,17 @@
     document.querySelectorAll('#output .sem').forEach(sem => {
       const tts = [...sem.querySelectorAll('td.t .tt, td.ar .tt')]; if (!tts.length) return;
       const px = t => parseFloat(getComputedStyle(t).fontSize) || 11;
+      const page = sem.closest('.page');
+      if (page && sem.scrollHeight > sem.clientHeight + 1) page.classList.add('slim');
       const two = t => t.scrollHeight <= px(t) * (t.parentNode.classList.contains('ar') ? 1.25 : 1.12) * 2 + 1 && t.scrollWidth <= t.clientWidth + 1;
-      tts.forEach(t => { let f = px(t), n = 0; while (!two(t) && f > 5 && n++ < 40) { f -= 0.3; t.style.fontSize = f + 'px'; } });
+      tts.forEach(t => { let f = px(t), n = 0; while (!two(t) && f > 8 && n++ < 40) { f -= 0.3; t.style.fontSize = f + 'px'; } });
       if (sem.scrollHeight > sem.clientHeight + 1) sem.classList.add('tight');
       let n = 0; while (sem.scrollHeight > sem.clientHeight + 1 && n++ < 40) {
-        let moved = false; tts.forEach(t => { const f = px(t); if (f > 5) { t.style.fontSize = (f - 0.3) + 'px'; moved = true; } });
+        let moved = false; tts.forEach(t => { const f = px(t); if (f > 8) { t.style.fontSize = (f - 0.3) + 'px'; moved = true; } });
         if (!moved) break;
+      }
+      n = 0; while (sem.scrollHeight > sem.clientHeight + 1 && n++ < 30) {   // last resort, so that nothing is ever cut off
+        tts.forEach(t => { const f = px(t); if (f > 5) t.style.fontSize = (f - 0.3) + 'px'; });
       }
     });
   }
@@ -1540,7 +1603,7 @@
           <div class="a car arf r1"><h2>${v('certTitleAr', c.certTitleAr || 'شهادة بكلاريوس الآداب')}</h2></div>
           <div class="e cen r2">${v('certifyEn1', 'This is to certify that The College Academic Senate in its meeting held on')} <u>${esc(c.senateDate)}</u> ${v('certifyEn2', 'decided to award')}</div>
           <div class="a car arf r2">${v('certifyAr1', 'قرر المجلس العلمي للكلية في جلسته المنعقدة بتاريخ')} <u>${esc(c.senateDateAr)}</u> ${v('certifyAr2', 'منح الطالب/ة:')}</div>
-          <div class="e cen r3"><span class="cname">${esc(st.name)}<small class="sid">ID: ${esc(st.id)}</small></span></div>
+          <div class="e cen r3"><span class="cname">${esc(st.name)}</span></div>
           <div class="a car arf r3"><span class="cname">${esc(st.arabicName || st.name)}</span></div>
           <div class="e cen r4">${v('degPreEn', 'The')} <u>${v('degreeEn', c.degreeEn || 'Bachelor of Arts (BA)')}</u> ${v('degPostEn', 'in Arabic Language and Literature')}</div>
           <div class="a car arf r4">${v('awardAr', c.awardAr || 'درجة بكلاريوس في اللغة العربية وآدابها')}</div>
@@ -1665,6 +1728,9 @@
       </div>
       <div class="ed-tip">💡 Type a mark (0–100), a letter (A+, B-, F…) or <b>NG</b> / <b>EX</b> / <b>P</b>. <b>Enter</b> = next course. Blank = not entered. Yellow box = unsaved change.<br><span class="arx">اكتب الدرجة (0–100) أو الحرف (A+, B-, F…) أو NG / EX / P. Enter = المقرر التالي. فارغ = لم تُدخل. المربع الأصفر = تغيير غير محفوظ.</span></div>
       <div class="ed-grid">${sems}</div>`;
+    if (ME && (ME.role === 'super' || ME.perms.includes('editData'))) {
+      const box = document.createElement('div'); $('editor').querySelector('.ed-tools').before(box); stuCard(box, SHEET_ID, st.id);
+    }
     recompute();
     const first = document.querySelector('#editor input.g'); if (first) first.focus();
   }
@@ -2355,7 +2421,7 @@
       host.innerHTML = `<div class="card"><h2>🏅 Certificate text <span class="arx">نص الشهادة</span></h2>
         <div class="note">Change any printed wording of the certificate (the dates, the grade and the names of the Registrar / Dean are not here — they come from the system). Leave a box <b>empty</b> to keep the grey default. Tick the programs the text must be applied to — they will all get exactly the same wording.<br><span class="arx">عدّل أي نص مطبوع في الشهادة (التواريخ والتقدير وأسماء المسجل والعميد غير موجودة هنا). اترك الخانة فارغة لاستخدام النص الافتراضي (الرمادي). حدّد البرامج التي سيُطبَّق عليها النص.</span></div>
         <div class="frow" style="align-items:flex-end;margin-bottom:8px">
-          <div class="fld" style="flex:2;min-width:230px"><label>Show the saved text of <span class="arx">عرض النص المحفوظ لـ</span></label>
+          <div class="fld" style="flex:2;min-width:230px"><label>Program <span class="arx">البرنامج</span></label>
             <select id="ctLoad">${r.types.map(x => `<option value="${esc(x.id)}" ${x.id === st.load ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>
           <div class="fld" style="flex:3;min-width:240px"><label>Apply to <span class="arx">تطبيق على</span></label>
             <div>${r.types.map(x => `<label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-size:14px"><input type="checkbox" class="ctp" value="${esc(x.id)}" ${st.ticks.includes(x.id) ? 'checked' : ''}> ${esc(x.label)}</label>`).join('')}</div></div>
@@ -2367,7 +2433,7 @@
         <div class="acts" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px"><span id="ctMsg" style="flex:1;align-self:center;font-size:13px">${st.msg || ''}</span>
           <button class="sbtn dng" type="button" id="ctReset">↺ Back to default (ticked programs) · استخدام الافتراضي</button>
           <button class="sbtn pri" type="button" id="ctSave">✔ Submit · إرسال</button></div></div>`;
-      $('ctLoad').onchange = () => { st.ticks = [...host.querySelectorAll('.ctp:checked')].map(x => x.value); st.load = $('ctLoad').value; st.msg = ''; draw(); };
+      $('ctLoad').onchange = () => { st.load = $('ctLoad').value; st.ticks = [st.load]; st.msg = ''; draw(); };
       const ticked = () => [...host.querySelectorAll('.ctp:checked')].map(x => x.value);
       const names = a => a.map(id => (r.types.find(x => x.id === id) || {}).label).join(', ');
       const msg = (t, bad) => { st.msg = `<span style="color:${bad ? 'var(--danger)' : 'var(--ok,#157347)'}">${esc(t)}</span>`; $('ctMsg').innerHTML = st.msg; };
@@ -2494,6 +2560,20 @@
   }, 500);
 })();
 
+</script>
+<script>
+(() => {
+  const AR = /^[\s\d().\-\/:#"'«»]*[\u0600-\u06FF]/;
+  const mark = el => { if (el.closest('.page')) return; const t = el.matches('input,textarea') ? el.value || el.placeholder : [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(''); el.classList.toggle('artxt', AR.test(t)); };
+  const scan = () => document.querySelectorAll('body *:not(script):not(style):not(svg):not(svg *)').forEach(mark);
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 150); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('input', e => mark(e.target)); scan();
+  document.addEventListener('click', e => {
+    if (e.target.matches('input[type="date"]')) { try { e.target.showPicker(); } catch (x) {} }
+    const tr = e.target.closest('table tbody tr');
+    if (tr && !tr.closest('.page') && !e.target.closest('input,select,textarea,button,a,label')) tr.classList.toggle('row-hl');
+  });
+})();
 </script>
 </body>
 </html>
