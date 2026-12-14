@@ -957,3 +957,25 @@ td .cs, .shrow .cs{ min-width:150px; }
 .pm-tbl .na{ color:#c3ccc7; }
 .lib-pick{ display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin:8px 0; }
 .lib-pick .fld{ flex:1; min-width:220px; }
+
+/* ---- Arabic text is right aligned ---- */
+.artxt, [dir="rtl"] { direction: rtl; text-align: right !important; }
+/* ---- row highlight on every table (hover + click) ---- */
+@media screen {
+  table:not(.page table) tbody tr:hover > td { background: #fff3c4 !important; }
+  table:not(.page table) tbody tr.row-hl > td { background: #ffe58a !important; }
+}
+/* ---- removed buttons ---- */
+#topnav [data-pg="edit"], #topnav [data-pg="incomplete"], #btnLand, #btnPaste, #btnHist, #edHist { display: none !important; }
+
+/* ---- transcript: Arabic course names start from the right, like English from the left ---- */
+.page .sem td.ar, .page .sem td.ar .tt, .page .sem th.ar { direction: rtl; text-align: right !important; }
+.page .sem td.ar { padding-right: 1.2mm; }
+/* ---- crowded transcript: make the OTHER parts smaller, not the course names ---- */
+.page.slim .kv { font-size: 9.6pt; line-height: 1.15; }
+.page.slim .band { font-size: 10pt; padding-top: .4mm; padding-bottom: .4mm; margin-top: .8mm; margin-bottom: .8mm; }
+.page.slim .meta { font-size: 8.5pt; margin-top: .5mm; }
+.page.slim .contstrip { margin: 1mm 0; }
+.page.slim .sem .sh { padding-top: 0; padding-bottom: 0; }
+.page.slim .sem th, .page.slim .sem tr.tot td { font-size: 6pt; padding-top: 0; padding-bottom: 0; }
+.page.slim .sem td { padding-top: 0; padding-bottom: 0; }
