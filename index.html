@@ -634,7 +634,7 @@
     const nDirty = EDD.rows.filter(r => Object.keys(eddDiff(r)).length).length;
     const cell = (r, i, f) => {
       const k = f[0], ty = f[2], v = r[k] == null ? '' : r[k];
-      if (ty === 'sex') return `<td><select data-native data-i="${i}" data-k="${k}">${['M', 'F'].includes(v) ? '' : `<option value="${esc(v)}" selected>${esc(v) || '—'}</option>`}<option value="M" ${v === 'M' ? 'selected' : ''}>M · ذكر</option><option value="F" ${v === 'F' ? 'selected' : ''}>F · أنثى</option></select></td>`;
+      if (ty === 'sex') return `<td><select data-native data-i="${i}" data-k="${k}">${['Male', 'Female'].includes(v) ? '' : `<option value="${esc(v)}" selected>${esc(v) || '—'}</option>`}<option value="Male" ${v === 'Male' ? 'selected' : ''}>Male · ذكر</option><option value="Female" ${v === 'Female' ? 'selected' : ''}>Female · أنثى</option></select></td>`;
       return `<td><input data-i="${i}" data-k="${k}" ${ty === 'rtl' ? 'class="rtl" dir="rtl"' : ''} value="${esc(v)}"></td>`;
     };
     box.innerHTML = `<div class="note"><b id="edCount">${idx.length}</b> / ${EDD.rows.length} student(s) · طالب — change any cell, then press <b>Save</b> on the row or <b>Save all changes</b>. Only authorised users can edit. · عدّل أي خلية ثم اضغط حفظ.</div>
@@ -784,9 +784,9 @@
     box.className = 'semcard'; box.textContent = 'Loading… · جارٍ التحميل…';
     let d; try { d = await call('student_get', { sid: sid, id: id }); } catch (e) { box.textContent = e.message; return; }
     const f = (k, label, extra) => `<div class="fld"><label>${label}</label><input data-st="${k}" ${extra || ''} value="${esc(d[k] || '')}"></div>`;
-    const sex = /^f/i.test(d.sex) ? 'F' : /^m/i.test(d.sex) ? 'M' : '';
+    const sex = /^(f|أنثى)/i.test(d.sex) ? 'Female' : /^(m|ذكر)/i.test(d.sex) ? 'Male' : '';
     box.innerHTML = `<div class="rg-grid">${f('name', 'Full Name (English)')}${f('arabicName', 'الاسم الكامل', 'dir="rtl"')}
-      <div class="fld"><label>Sex · الجنس</label><select data-st="sex"><option value=""></option><option ${sex === 'M' ? 'selected' : ''}>M</option><option ${sex === 'F' ? 'selected' : ''}>F</option></select></div>
+      <div class="fld"><label>Sex · الجنس</label><select data-st="sex"><option value=""></option><option ${sex === 'Male' ? 'selected' : ''}>Male</option><option ${sex === 'Female' ? 'selected' : ''}>Female</option></select></div>
       <div class="fld"><label>Birth date (G.C)</label><input type="date" data-st="dob" value="${isoDate(d.dob)}"></div>${f('dobAr', 'تاريخ الميلاد (هـ)', 'dir="rtl" readonly')}</div>
       <button class="sbtn pri" type="button">✔ Save personal data · حفظ البيانات</button> <span></span>`;
     const q = k => box.querySelector(`[data-st="${k}"]`), changed = {};
@@ -2182,7 +2182,7 @@
         <div class="fld rg-w2"><label>Admission year (spreadsheet) <span class="arx">سنة القبول (الجدول)</span></label>
           <select id="rsSheet">${sh.map(s => `<option value="${esc(s.id)}" ${s.id === last ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>
         ${fl('rsId', 'Student ID (blank = next number)', 'رقم الطالب (فارغ = الرقم التالي)', 'autocapitalize="characters"')}
-        <div class="fld"><label>Sex <span class="arx">الجنس</span></label><select id="rsSex"><option value="">—</option><option value="M">Male · ذكر</option><option value="F">Female · أنثى</option></select></div>
+        <div class="fld"><label>Sex <span class="arx">الجنس</span></label><select id="rsSex"><option value="">—</option><option value="Male">Male · ذكر</option><option value="Female">Female · أنثى</option></select></div>
       </div>
       <h3 class="rg-sub">English names <span class="arx">الأسماء بالإنجليزية</span></h3>
       <div class="rg-grid">${fl('rsF', 'First name', 'الاسم الأول')}${fl('rsM', 'Middle name', 'اسم الأب')}${fl('rsL', 'Last name', 'اسم الجد')}</div>
@@ -2213,7 +2213,7 @@
   /* ---- bulk upload: Excel (.xlsx/.xls) or CSV ---- */
   function rgUploadHtml() {
     return `<div class="card"><h2>📥 Upload students (Excel / CSV) <span class="arx">رفع قائمة الطلاب (Excel / CSV)</span></h2>
-      <div class="note">First row = column titles. Accepted titles: <b>ID, First, Middle, Last</b> (or <b>Name</b>), <b>Arabic First, Arabic Middle, Arabic Last</b> (or <b>Arabic Name</b>), <b>Sex</b> (M/F), <b>DOB</b> (dd/mm/yyyy or yyyy-mm-dd). The admission year (spreadsheet) is the one chosen above; the Hijri date is calculated automatically; a blank ID = next number.<br><span class="arx">الصف الأول عناوين الأعمدة. يُحسب التاريخ الهجري تلقائيًا، والرقم الفارغ = الرقم التالي.</span></div>
+      <div class="note">First row = column titles. Accepted titles: <b>ID, First, Middle, Last</b> (or <b>Name</b>), <b>Arabic First, Arabic Middle, Arabic Last</b> (or <b>Arabic Name</b>), <b>Sex</b> (Male/Female), <b>DOB</b> (dd/mm/yyyy or yyyy-mm-dd). The admission year (spreadsheet) is the one chosen above; the Hijri date is calculated automatically; a blank ID = next number.<br><span class="arx">الصف الأول عناوين الأعمدة. يُحسب التاريخ الهجري تلقائيًا، والرقم الفارغ = الرقم التالي.</span></div>
       <div class="up-box"><input type="file" id="upFile" accept=".xlsx,.xls,.csv,.txt"> <button class="sbtn" id="upTpl" type="button">⬇ Download Excel template · تنزيل النموذج</button>
         <div id="upInfo" style="margin-top:8px"></div>
         <div class="rg-act"><button class="btn" id="upGo" type="button" disabled>⬆ Upload to selected year · رفع</button><span id="upMsg" class="rg-m"></span></div>
@@ -2260,7 +2260,7 @@
       const o = { _n: i + 2 }; head.forEach((k, ci) => { if (k) o[k] = r[ci]; });
       if (o.name && !o.first) { const p = upSplit(o.name); o.first = p[0]; o.middle = p[1]; o.last = p[2]; }
       if (o.nameAr && !o.firstAr) { const p = upSplit(o.nameAr); o.firstAr = p[0]; o.middleAr = p[1]; o.lastAr = p[2]; }
-      const sx = String(o.sex || '').trim().toLowerCase(); o.sex = /^(f|female|أنثى|انثى)/.test(sx) ? 'F' : /^(m|male|ذكر)/.test(sx) ? 'M' : '';
+      const sx = String(o.sex || '').trim().toLowerCase(); o.sex = /^(f|female|أنثى|انثى)/.test(sx) ? 'Female' : /^(m|male|ذكر)/.test(sx) ? 'Male' : '';
       const dt = upDate(o.dob);
       if (dt) { const h = toHijri(utc(dt.y, dt.m, dt.d)); o.dob = `${pad(dt.d)}/${pad(dt.m)}/${dt.y}`; o.dobAr = `${pad(h.d)}-${pad(h.m)}-${h.y} هـ`; } else { o.dob = String(o.dob || ''); o.dobAr = ''; }
       ['id', 'first', 'middle', 'last', 'firstAr', 'middleAr', 'lastAr'].forEach(k => { o[k] = String(o[k] == null ? '' : o[k]).trim(); });
@@ -2275,7 +2275,7 @@
       try {
         const X = await loadXlsx(), wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet([hdr]);
         ws['!cols'] = hdr.map(() => ({ wch: 16 })); X.utils.book_append_sheet(wb, ws, 'Students');
-        const help = X.utils.aoa_to_sheet([['Fill the "Students" sheet from row 2, one student per row. Do not change row 1.'], ['ID: leave blank = next number automatically'], ['Sex: M or F'], ['DOB: dd/mm/yyyy (e.g. 15/03/2003) — the Hijri date is calculated automatically']]);
+        const help = X.utils.aoa_to_sheet([['Fill the "Students" sheet from row 2, one student per row. Do not change row 1.'], ['ID: leave blank = next number automatically'], ['Sex: Male or Female'], ['DOB: dd/mm/yyyy (e.g. 15/03/2003) — the Hijri date is calculated automatically']]);
         X.utils.book_append_sheet(wb, help, 'Help'); X.writeFile(wb, 'students-template.xlsx');
       } catch (e) {
         const csv = '\uFEFF' + hdr.join(',') + '\n';
