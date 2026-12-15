@@ -126,7 +126,7 @@
 
 <div id="pgSettings" class="pg no-print"><div class="wrap">
   <div class="tabs" id="setTabs">
-    <button data-t="perms">🛡 Permissions <span class="arx">الصلاحيات</span></button><button data-t="sheets">📚 Spreadsheets <span class="arx">الجداول</span></button><button data-t="log">📜 Activity log <span class="arx">سجل النشاط</span></button><button data-t="gen">⚙ General <span class="arx">عام</span></button>
+    <button data-t="perms">🛡 Permissions <span class="arx">الصلاحيات</span></button><button data-t="sheets">📚 Spreadsheets <span class="arx">الجداول</span></button><button data-t="log">📜 Activity log <span class="arx">سجل النشاط</span></button><button data-t="history">🕘 Version history <span class="arx">سجل الإصدارات</span></button><button data-t="gen">⚙ General <span class="arx">عام</span></button>
   </div>
   <div id="setBody"></div>
 </div></div>
@@ -238,8 +238,32 @@
   function flashBusy(btn, ms, fn) { busyOn(btn); setTimeout(() => { try { fn && fn(); } finally { busyOff(btn); } }, ms || 150); }
 
   /** Every request goes through one entry point (rpc) with the login token */
+  /* pages that only READ are answered at once from this computer (and refreshed in the background); any save clears them */
+  const RC = {}, RC_OK = /^(users_list|sheet_list|acl_get|cfg_get|cert_get|reg_sheets|programs|lib_get|sheets|settings_get|backup_status)$/;
   async function call(action, payload) {
-    const req = Object.assign({ action, token: TOKEN }, payload || {});
+    if (RC_OK.test(action)) {
+      const k = action + JSON.stringify(payload || {}), hit = RC[k];
+      if (hit && Date.now() - hit.t < 5 * 60 * 1000) {
+        if (Date.now() - hit.t > 20000 && !hit.busy) { hit.busy = true; callNet(action, payload).then(d => { RC[k] = { t: Date.now(), d: d }; }).catch(() => { delete RC[k]; }); }
+        return JSON.parse(hit.d_json || JSON.stringify(hit.d));
+      }
+      const d = await callNet(action, payload); RC[k] = { t: Date.now(), d: d }; return d;
+    }
+    if (action !== 'log_event' && action !== 'dashboard' && action !== 'list' && action !== 'grade_table') Object.keys(RC).forEach(x => delete RC[x]);
+    return callNet(action, payload);
+  }
+  const DEV = (() => {
+    const ua = navigator.userAgent, d = {};
+    d.type = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? 'Tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'Phone' : 'Computer';
+    d.os = /Windows/i.test(ua) ? 'Windows' : /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iOS/i.test(ua) ? 'iOS' : /Mac/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : '';
+    d.browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+    d.screen = screen.width + '×' + screen.height;
+    try { const l = JSON.parse(localStorage.getItem('arms_loc') || '{}'); if (l.t && Date.now() - l.t < 12 * 3600e3) { d.place = l.place; d.ip = l.ip; } else throw 0; }
+    catch (e) { fetch('https://ipapi.co/json/').then(r => r.json()).then(j => { d.place = [j.city, j.region, j.country_name].filter(Boolean).join(', '); d.ip = j.ip || ''; localStorage.setItem('arms_loc', JSON.stringify({ t: Date.now(), place: d.place, ip: d.ip })); }).catch(() => {}); }
+    return d;
+  })();
+  async function callNet(action, payload) {
+    const req = Object.assign({ action, token: TOKEN, dev: DEV }, payload || {});
     const btn = (action !== 'log_event' && LAST_BTN && Date.now() - LAST_T < 30000 && document.body.contains(LAST_BTN)) ? LAST_BTN : null;
     if (btn) busyOn(btn);
     bar(1);
@@ -424,7 +448,9 @@
   function firstPg() { const p = k => ME.role === 'super' || ME.perms.includes(k); if (p('viewCurrent') || p('viewFormer')) return 'home'; return p('viewCurrent') ? 'current' : p('viewFormer') ? 'former' : ME.role === 'super' ? 'users' : p('register') ? 'register' : p('editConfig') ? 'setup' : 'current'; }
   async function enter(data) {
     ME = data.user; SETTINGS = data.settings || SETTINGS; HJ.adj = SETTINGS.hijriAdjust || 0;
-    const implied = { view: ['viewCurrent', 'viewFormer'], edit: ['editGrades', 'editData'], add: ['register'] };
+    const implied = { view: ['viewCurrent', 'viewFormer'], edit: ['editGrades', 'editData'], add: ['register'],
+      manageUsers: ['users_edit', 'users_delete', 'users_reset'], settings: ['set_sheets', 'set_log', 'set_history', 'set_restore', 'set_gen'],
+      editConfig: ['su_fields', 'su_grading', 'su_courses', 'su_library', 'su_idfmt', 'su_admins', 'su_dipscale', 'su_certtext'] };
     Object.keys(implied).forEach(k => { if (ME.perms.includes(k)) ME.perms = ME.perms.concat(implied[k]); });
     $('whoName').textContent = ME.name; $('whoRole').textContent = roleLbl(ME) + ' · ' + ME.username;
     const p = k => ME.role === 'super' || ME.perms.includes(k);
@@ -434,11 +460,11 @@
     document.body.classList.toggle('noedit', !p('editGrades'));
     const nav = k => document.querySelector(`#topnav [data-pg="${k}"]`);
     nav('former').hidden = !p('viewFormer'); nav('current').hidden = !p('viewCurrent'); $('ddFile').hidden = !(p('viewFormer') || p('viewCurrent') || p('register'));
-    nav('users').hidden = !p('manageUsers'); nav('settings').hidden = !(p('settings') || p('manageUsers'));
-    nav('home').hidden = nav('list').hidden = !(p('viewCurrent') || p('viewFormer')); nav('edit').hidden = !p('editData'); nav('setup').hidden = !p('editConfig'); nav('register').hidden = !p('register');
+    nav('users').hidden = !(p('manageUsers') || p('users_edit') || p('users_delete') || p('users_reset')); nav('settings').hidden = !(p('settings') || ['set_sheets', 'set_log', 'set_history', 'set_restore', 'set_gen', 'manageUsers', 'users_edit'].some(p));
+    nav('home').hidden = nav('list').hidden = !(p('viewCurrent') || p('viewFormer')); nav('edit').hidden = !p('editData'); nav('setup').hidden = !(p('editConfig') || ['su_fields', 'su_grading', 'su_courses', 'su_library', 'su_idfmt', 'su_admins', 'su_dipscale', 'su_certtext'].some(p)); nav('register').hidden = !p('register');
     nav('incomplete').hidden = !(p('viewCurrent') || p('viewFormer'));
     idleReset();
-    await loadPrograms();
+    loadPrograms();                                   // in the background — nothing waits for it
     if (Array.isArray(data.sheets)) SHEETS_ALL = data.sheets; else { try { SHEETS_ALL = await call('sheets'); } catch (e) { SHEETS_ALL = []; } }
     $('loginView').hidden = true; $('appView').hidden = false; document.body.classList.remove('is-login'); document.title = 'ARMS – Awolia College';
     { const back = ss.get('acms_pg'); ss.set('acms_pg', ''); go(back && back !== 'edit' ? back : firstPg()); }
@@ -670,7 +696,7 @@
   }
 
   /* ---------- Home dashboard ---------- */
-  let PROG = [];   // program types added in Settings
+  let PROG = []; try { PROG = JSON.parse(localStorage.getItem('arms_prog') || '[]'); } catch (e) {}   // program types added in Settings
   const LV = { degree: 'Degree (R) · بكالوريوس', diploma_regular: 'Diploma (R) · دبلوم نظامي', diploma_extension: 'Diploma (W) · دبلوم انتساب' };
   const sbar = (lab, a, b, c) => { const t = Math.max(1, a + b); return `<div class="sb"><div class="sbl"><b>${lab}</b><span>${a + b}</span></div><div class="sbt"><i class="g" style="width:${a / t * 100}%"></i><i class="o" style="width:${b / t * 100}%"></i></div><div class="sbn"><span class="gk">✔ ${a}</span><span class="ok2">✖ ${b}</span>${c ? `<span>${c}</span>` : ''}</div></div>`; };
   const HOME_KEY = 'arms_home_v2';
@@ -685,32 +711,35 @@
       <div class="card"><h3>📚 By batch (admission year) · حسب الدفعة</h3>${ok.length ? ok.slice().sort((a, b) => a.label.localeCompare(b.label)).map(b => sbar(esc(b.label), b.complete, b.incomplete, `${esc(LV[b.type] || b.type)} · ${b.group === 'former' ? 'Former' : 'Current'}${b.failed ? ` · ⚠ ${b.failed} with F` : ''}`)).join('') : (pending ? '' : '<div class="note">No batches. · لا توجد دفعات.</div>')}${bad.map(b => `<div class="note">⚠ ${esc(b.label)}: ${esc(b.error)}</div>`).join('')}</div>
       ${staff ? `<div class="card"><h3>👥 Administrative staff · الموظفون الإداريون (${staff.reduce((a, x) => a + x.count, 0)})</h3>${staff.map(x => `<div class="sb"><div class="sbl"><b>${esc(x.title)}</b><span>${x.count}</span></div><div class="sbt"><i class="b" style="width:${x.count / mx * 100}%"></i></div></div>`).join('')}</div>` : ''}`;
   }
+  setInterval(() => { if (document.hidden || !ME || !$('pgHome').classList.contains('on')) return; renderHome(); }, 5 * 60 * 1000);   // refreshes by itself while the Home page is open
   async function renderHome() {
     const host = $('pgHome').querySelector('.wrap');
-    let cache = []; try { cache = JSON.parse(ss.get(HOME_KEY) || '[]'); } catch (e) {}
+    const HK = HOME_KEY + '_' + (ME ? ME.username : ''), STALE = 10 * 60 * 1000;   // the counts are kept on this computer and re-read every 10 minutes
+    let cache = []; try { cache = JSON.parse(localStorage.getItem(HK) || '[]'); } catch (e) {}
     let staff = null, sh;
     if (cache.length) homeDraw(host, cache, null, true); else host.innerHTML = '<div class="card">Loading… · جارٍ التحميل…</div>';
     try { sh = (SHEETS_ALL && SHEETS_ALL.length) ? SHEETS_ALL : await call('sheets'); } catch (e) { host.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
     const byId = {}, fresh = {}; cache.forEach(b => { byId[b.id] = b; });
     const cur = () => sh.map(o => fresh[o.id] || byId[o.id]).filter(Boolean);
-    let left = sh.length;
+    let queue = sh.filter(o => !(byId[o.id] && Date.now() - (byId[o.id].t || 0) < STALE)), left = queue.length;
     const st = ME.role === 'super' ? call('dashboard', { staffOnly: true }).then(d => { staff = d.staff; }).catch(() => {}) : Promise.resolve();
-    const seq = NAVSEQ, queue = sh.slice();
+    const seq = NAVSEQ;
     const work = async () => {
       while (queue.length) {
         if (seq !== NAVSEQ) return;                         // user left the Home page -> stop loading (no wasted server work)
         const o = queue.shift(); let b;
         try {
-          const l = await listCached(o.id);
+          const l = await listCached(o.id, true);
           b = { id: o.id, label: o.label, group: o.group, type: o.type, total: l.length, complete: 0, incomplete: 0, failed: 0 };
           l.forEach(x => { if (x.gpa !== null && !x.missing) b.complete++; else b.incomplete++; if (x.failed) b.failed++; });
-        } catch (e) { b = { id: o.id, label: o.label, group: o.group, type: o.type, total: 0, complete: 0, incomplete: 0, failed: 0, error: e.message }; }
+          b.t = Date.now();
+        } catch (e) { b = byId[o.id] || { id: o.id, label: o.label, group: o.group, type: o.type, total: 0, complete: 0, incomplete: 0, failed: 0, error: e.message }; }
         fresh[o.id] = b; left--; if (seq === NAVSEQ && $('pgHome').classList.contains('on')) homeDraw(host, cur(), staff, left > 0);
       }
     };
     await Promise.all([work(), work()]);
     await st; if ($('pgHome').classList.contains('on')) homeDraw(host, cur(), staff, false);
-    try { ss.set(HOME_KEY, JSON.stringify(cur().filter(b => !b.error))); } catch (e) {}
+    try { localStorage.setItem(HK, JSON.stringify(cur().filter(b => !b.error))); } catch (e) {}
   }
 
   /* ---------- Student list: the whole grade sheet ("All Year Grade") of the chosen batch ---------- */
@@ -777,8 +806,8 @@
   function isoDate(v) { v = String(v || '').trim(); let m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); m = /^\d{4}-\d{2}-\d{2}/.exec(v); return m ? m[0] : ''; }
   function hijri(v) {
     const iso = isoDate(v); if (!iso) return '';
-    const p = {}; new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(iso + 'T12:00:00Z')).forEach(x => { p[x.type] = x.value; });
-    return p.day + '-' + p.month + '-' + parseInt(p.year, 10) + ' هـ';
+    const p = {}; new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(iso + 'T12:00:00Z')).forEach(x => { p[x.type] = x.value; });
+    return p.month + ' ' + p.day + ' - ' + parseInt(p.year, 10) + ' هـ';   // same style as the sheet:  محرم 24 - 1446 هـ
   }
   async function stuCard(box, sid, id) {
     box.className = 'semcard'; box.textContent = 'Loading… · جارٍ التحميل…';
@@ -984,14 +1013,17 @@
   async function renderSettings(t) {
     SET_TAB = t || SET_TAB;
     const has = k => ME.role === 'super' || ME.perms.includes(k);
-    if (!has('settings')) SET_TAB = 'perms'; else if (!has('manageUsers') && SET_TAB === 'perms') SET_TAB = 'sheets';
-    document.querySelectorAll('#setTabs button').forEach(b => { b.hidden = !has(b.dataset.t === 'perms' ? 'manageUsers' : 'settings'); });
+    const need = { perms: ['manageUsers', 'users_edit'], sheets: ['set_sheets'], log: ['set_log'], history: ['set_history'], gen: ['set_gen'] };
+    const ok = t => (need[t] || []).some(has);
+    if (!ok(SET_TAB)) SET_TAB = Object.keys(need).find(ok) || SET_TAB;
+    document.querySelectorAll('#setTabs button').forEach(b => { b.hidden = !ok(b.dataset.t); });
     document.querySelectorAll('#setTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === SET_TAB));
     const body = $('setBody'); body.innerHTML = '<div class="card">Loading… · جارٍ التحميل…</div>';
     try {
       if (SET_TAB === 'perms') await setPerms(body);
       else if (SET_TAB === 'sheets') { await setSheets(body); progCard(body); }
       else if (SET_TAB === 'log') await setLog(body);
+      else if (SET_TAB === 'history') await setHistory(body);
       else setGen(body);
     } catch (e) { body.innerHTML = `<div class="card" style="color:var(--danger)">${esc(e.message)}</div>`; }
   }
@@ -999,8 +1031,16 @@
   /* ---------- Permissions: pick the role / user, then tick View · Add · Edit · Delete for every function ---------- */
   const PM_COLS = [['view', '👁 View', 'عرض'], ['add', '➕ Add', 'إضافة'], ['edit', '✏️ Edit', 'تعديل'], ['delete', '🗑 Delete', 'حذف']];
   const PM_ROWS = [
-    ['👥 Users & permissions', 'المستخدمون والصلاحيات', { view: 'manageUsers' }],
-    ['⚙ Settings', 'الإعدادات', { view: 'settings' }],   // [English, Arabic, { column: permission key }]
+    ['👥 Users & permissions (all)', 'المستخدمون والصلاحيات (الكل)', { view: 'manageUsers' }],
+['&nbsp;&nbsp;↳ Create / edit users & permissions', 'إنشاء / تعديل المستخدمين والصلاحيات', { edit: 'users_edit' }],
+['&nbsp;&nbsp;↳ Delete users', 'حذف المستخدمين', { delete: 'users_delete' }],
+['&nbsp;&nbsp;↳ Reset passwords', 'إعادة تعيين كلمات المرور', { edit: 'users_reset' }],
+    ['⚙ Settings (all)', 'الإعدادات (الكل)', { view: 'settings' }],
+['&nbsp;&nbsp;↳ Spreadsheets & programs', 'الجداول والبرامج', { edit: 'set_sheets' }],
+['&nbsp;&nbsp;↳ Activity log', 'سجل النشاط', { view: 'set_log' }],
+['&nbsp;&nbsp;↳ Version history', 'سجل الإصدارات', { view: 'set_history' }],
+['&nbsp;&nbsp;↳ Restore old versions', 'استرجاع الإصدارات القديمة', { edit: 'set_restore' }],
+['&nbsp;&nbsp;↳ General & backup', 'عام والنسخ الاحتياطي', { edit: 'set_gen' }],   // [English, Arabic, { column: permission key }]
     ['📗 Current students', 'الطلاب الحاليون', { view: 'viewCurrent' }],
     ['🎓 Former students', 'الطلاب السابقون', { view: 'viewFormer' }],
     ['📄 Transcript (open / print)', 'السجل الأكاديمي', { view: 'transcript' }],
@@ -1008,8 +1048,16 @@
     ['📝 Grades (enter / paste)', 'الدرجات', { edit: 'editGrades' }],
     ['👤 Student records (list · edit data)', 'سجلات الطلاب', { add: 'add', edit: 'editData', delete: 'delete' }],
     ['🗂 Registration (new students · admins · scale)', 'التسجيل', { add: 'register' }],
-    ['⚙ Records Setup (courses · grading · officials)', 'إعداد السجلات', { edit: 'editConfig' }]
-  ];
+    ['⚙ Records Setup (all tabs)', 'إعداد السجلات (كل الأقسام)', { edit: 'editConfig' }],
+['&nbsp;&nbsp;↳ Officials & dates', 'الأسماء والتواريخ', { edit: 'su_fields' }],
+['&nbsp;&nbsp;↳ Grading criteria', 'معايير التقدير', { edit: 'su_grading' }],
+['&nbsp;&nbsp;↳ Courses & Cr.Hr', 'المقررات والساعات', { edit: 'su_courses' }],
+['&nbsp;&nbsp;↳ All Courses (library)', 'كل المقررات', { edit: 'su_library' }],
+['&nbsp;&nbsp;↳ Student ID format', 'رقم الطالب', { edit: 'su_idfmt' }],
+['&nbsp;&nbsp;↳ Registrar · Dean', 'المسجل · العميد', { edit: 'su_admins' }],
+['&nbsp;&nbsp;↳ Diploma criteria', 'معايير الدبلوم', { edit: 'su_dipscale' }],
+['&nbsp;&nbsp;↳ Certificate text', 'نص الشهادة', { edit: 'su_certtext' }]
+];
   let PM_CUR = '';
   async function setPerms(body) {
     USERS = await call('users_list'); const all = await call('sheet_list'); const acl = await call('acl_get');
@@ -1075,7 +1123,7 @@
 
   const TYPE_LBL = { degree: 'Degree (BA) · 8 semesters · 8 فصول', diploma_regular: 'Diploma Regular · 4 semesters · 4 فصول', diploma_extension: 'Diploma Distance · 6 semesters · 6 فصول' };
   async function loadPrograms() {
-    try { PROG = await call('programs'); } catch (e) { return; }
+    try { PROG = await call('programs'); localStorage.setItem('arms_prog', JSON.stringify(PROG)); } catch (e) { return; }
     Object.keys(TYPE_LBL).filter(k => /_c[a-z0-9]+$/.test(k)).forEach(k => delete TYPE_LBL[k]);
     PROG.forEach(x => { LV[x.id] = esc(x.name); });
     PROG.forEach(x => { TYPE_LBL[x.id] = esc(x.name) + ' · ' + x.years * 2 + ' semesters'; });
@@ -1196,6 +1244,23 @@
       a.download = 'ARMS-activity-log.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     };
     await load();
+  }
+  async function setHistory(body) {
+    const canR = ME.role === 'super' || ME.perms.includes('set_restore');
+    body.innerHTML = '<div class="card"><h2>🕘 Version history <span class="arx">سجل الإصدارات</span> — who · when · where · device · old → new <span class="arx">من · متى · أين · الجهاز · قبل ← بعد</span></h2><div class="rg-grid"><div class="fld"><label>🔎 Search · بحث</label><input id="vhQ" placeholder="user, student ID, batch, text…"></div></div><div id="vhHost">Loading… · جارٍ التحميل…</div></div>';
+    let rows = []; try { rows = await call('changes_list', { limit: 800 }); } catch (e) { $('vhHost').textContent = e.message; return; }
+    const draw = () => {
+      const q = $('vhQ').value.trim().toLowerCase(), list = rows.filter(r => !q || Object.values(r).join(' ').toLowerCase().includes(q)).slice(0, 300);
+      $('vhHost').innerHTML = `<div class="tbwrap"><table class="tb"><thead><tr><th>Date · Time</th><th>User</th><th>Action</th><th>Batch</th><th>Student / item</th><th>Change (old → new)</th><th>Device</th><th>Place · IP</th>${canR ? '<th></th>' : ''}</tr></thead><tbody>` +
+        (list.map(r => `<tr><td>${esc(r.date)}<br>${esc(r.time)}</td><td>${esc(r.name)}<br><small>${esc(r.user)}</small></td><td>${esc(r.action)}</td><td>${esc(r.batch)}</td><td>${esc(r.target)}</td><td style="max-width:360px;white-space:normal;word-break:break-word">${esc(r.change)}</td>
+          <td>${r.device === 'Phone' ? '📱' : r.device === 'Tablet' ? '📲' : r.device ? '💻' : ''} ${esc(r.device)}<br><small>${esc([r.os, r.browser].filter(Boolean).join(' · '))}<br>${esc(r.screen)}</small></td><td>${esc(r.place)}<br><small>${esc(r.ip)}</small></td>
+          ${canR ? `<td>${r.restorable ? `<button class="sbtn" type="button" data-rs="${esc(r.id)}">↩ Restore · استرجاع</button>` : ''}</td>` : ''}</tr>`).join('') || '<tr><td colspan="9">No changes yet · لا توجد تغييرات</td></tr>') + '</tbody></table></div>';
+    };
+    draw(); $('vhQ').oninput = draw;
+    $('vhHost').onclick = async e => {
+      const b = e.target.closest('[data-rs]'); if (!b || !confirm('Restore the OLD value of this change? · استرجاع القيمة القديمة لهذا التغيير؟')) return;
+      try { await call('change_restore', { id: b.dataset.rs }); await setHistory(body); } catch (x) { alert(x.message); }
+    };
   }
   async function setLog(body) {
     body.innerHTML = '<div class="card"><h2>📜 Activity log <span class="arx">سجل النشاط</span> — who · when · what <span class="arx">من · متى · ماذا</span></h2><div id="logHost">Loading… · جارٍ التحميل…</div></div>';
@@ -1531,7 +1596,7 @@
           <div class="kv arf">
             <div><b>رقم الطالب:</b><span>${esc(st.id)}</span></div>
             <div class="nm"><b>الاسم:</b><span>${esc(st.arabicName)}</span></div>
-            <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr)}</span></div>
+            <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr || hijri(st.dob))}</span><b style="margin-right:3mm">الجنس:</b><span>${/^f/i.test(st.sex) ? 'أنثى' : /^m/i.test(st.sex) ? 'ذكر' : ''}</span></div>
             <div><b>البرنامج:</b><span>${esc(c.programAr || 'بكلاريوس الآداب')}</span></div>
             <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span></div>
           </div>
@@ -1568,7 +1633,7 @@
           <div class="kv arf">
             <div><b>رقم الطالب:</b><span>${esc(st.id)}</span></div>
             <div class="nm"><b>الاسم:</b><span>${esc(st.arabicName)}</span></div>
-            <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr)}</span></div>
+            <div><b>تاريخ الميلاد:</b><span>${esc(st.dobAr || hijri(st.dob))}</span><b style="margin-right:3mm">الجنس:</b><span>${/^f/i.test(st.sex) ? 'أنثى' : /^m/i.test(st.sex) ? 'ذكر' : ''}</span></div>
             <div><b>البرنامج:</b><span>${esc(c.programAr || 'بكلاريوس الآداب')}</span></div>
             <div><b>نوع القبول:</b><span>${esc(c.enrolmentAr || 'نظامي')}</span></div>
           </div>
@@ -1818,6 +1883,7 @@
     try { SU.d = await call('cfg_get', { scope: SU.scope }); }
     catch (e) { host.innerHTML = `<div class="card" style="color:var(--danger)">${esc(e.message)}</div>`; return; }
     if (SU.scope === 'ALL' && SU.tab === 'idfmt') SU.tab = 'fields';
+    { const okT = t => ME.role === 'super' || ME.perms.includes({ fields: 'su_fields', grading: 'su_grading', courses: 'su_courses', library: 'su_library', idfmt: 'su_idfmt', admins: 'su_admins', dipscale: 'su_dipscale', certtext: 'su_certtext' }[t]); if (!okT(SU.tab)) SU.tab = ['fields', 'grading', 'courses', 'library', 'idfmt', 'admins', 'dipscale', 'certtext'].find(okT) || SU.tab; }
     if (SU.tab === 'library' && !suAllowAll()) SU.tab = 'fields';
     if (['courses', 'library'].includes(SU.tab)) await suLibLoad();
     SU.g = null; SU.s = null; suDraw();
@@ -1831,7 +1897,8 @@
     if (!isAll) tabs.push(['idfmt', '🆔 Student ID', 'رقم الطالب']);
     tabs.push(['admins', '🏛 Registrar · Dean', 'المسجل · العميد'], ['dipscale', '⚖ Diploma criteria', 'معايير الدبلوم']);
     if (suAllowAll()) tabs.push(['certtext', '🏅 Certificate text', 'نص الشهادة']);
-    $('suBody').innerHTML = `
+    { const PT = { fields: 'su_fields', grading: 'su_grading', courses: 'su_courses', library: 'su_library', idfmt: 'su_idfmt', admins: 'su_admins', dipscale: 'su_dipscale', certtext: 'su_certtext' }; for (let i = tabs.length - 1; i >= 0; i--) if (ME.role !== 'super' && !ME.perms.includes(PT[tabs[i][0]])) tabs.splice(i, 1); }
+$('suBody').innerHTML = `
       <div class="card">
         <h2>📝 Records Setup <span class="arx">إعداد السجلات</span></h2>
         <div class="frow" style="align-items:flex-end">
