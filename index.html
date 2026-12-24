@@ -102,12 +102,20 @@
     </div></div>
   <button data-pg="incomplete" hidden>⏳ Incomplete <span class="arx">غير مكتمل</span></button>
   <button data-pg="setup" hidden>📝 Records Setup <span class="arx">إعداد السجلات</span></button>
+  <button data-pg="tc1">👩‍🏫 Teachers data</button>
+  <button data-pg="tc2">📘 Course assign</button>
+  <button data-pg="tc3">🗓 Period allotment</button>
+  <button data-pg="tc4">🔐 Page permissions</button>
   <button data-pg="users">👥 Users <span class="arx">المستخدمون</span></button>
   <button data-pg="settings">⚙ Settings <span class="arx">الإعدادات</span></button>
 </nav>
 
 <div id="pgRegister" class="pg no-print"><div class="wrap"></div></div>
 
+<div class="pg no-print" id="pgTc1"></div>
+<div class="pg no-print" id="pgTc2"></div>
+<div class="pg no-print" id="pgTc3"></div>
+<div class="pg no-print" id="pgTc4"></div>
 <div id="pgUsers" class="pg no-print"><div class="wrap">
   <div class="card"><div class="frow" style="align-items:center"><h2 style="margin:0;flex:1">👥 Users <span class="arx">المستخدمون</span></h2><button class="sbtn pri" id="uAdd" type="button">➕ New user <span class="arx">مستخدم جديد</span></button></div>
     <div class="note">Every new user starts with the default password <b>1234</b> and must change it at first login. New users have no permissions — grant them in <b>Settings → Permissions</b>.<br><span class="arx">كلمة المرور الافتراضية لكل مستخدم جديد هي 1234 ويجب تغييرها عند أول دخول. لا توجد صلاحيات للمستخدم الجديد — امنحها من الإعدادات ← الصلاحيات.</span></div>
@@ -582,7 +590,58 @@
 
   /* ---------- navigation ---------- */
   let NAVSEQ = 0;
+  async function renderTc(pg, req) {
+    const el = $('pg' + pg.charAt(0).toUpperCase() + pg.slice(1));
+    let d;
+    try { d = await call(req ? req.action : 'tc_data', req); } catch (e) { alert(e.message); if (req) return; el.textContent = e.message; return; }
+    if (d.note) alert(d.note);
+    const load = t => `${t.name} (${t.credits} Cr · ${t.courses} ኮርስ)`, name = id => { const t = d.teachers.find(x => x.id === id); return t ? load(t) : ''; };
+    const table = (h, rows, kind) => `<div class="tbwrap"><table class="tb"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.c.map(x => `<td>${esc(x)}</td>`).join('')}${kind ? `<td><button class="btn" data-del="${r.id}">🗑</button></td>` : ''}</tr>`).join('')}</table></div>`;
+    const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+    const inp = (k, l) => `<div class="fld"><label>${l}</label><input data-k="${k}"></div>`;
+    const sel = (k, l, o) => `<div class="fld"><label>${l}</label><select data-k="${k}">${o}</select></div>`;
+    const save = '<button class="btn" data-save>💾 መዝግብ</button>';
+    if (pg === 'tc1') el.innerHTML = `<div class="card"><h2>👩‍🏫 Teachers data</h2>${inp('id', 'የመምህር መታወቂያ (ID)') + inp('name', 'ሙሉ ስም') + sel('sex', 'ፆታ', opt('Male', 'ወንድ') + opt('Female', 'ሴት')) + inp('phone', 'ስልክ ቁጥር') + inp('education', 'የትምህርት ደረጃ') + inp('email', 'ኢሜል') + save}
+      ${table(['ID', 'ሙሉ ስም', 'ፆታ', 'ስልክ', 'ደረጃ', 'ኢሜል', ''], d.teachers.map(t => ({ id: t.id, c: [t.id, load(t), t.sex, t.phone, t.education, t.email] })), true)}</div>`;
+    if (pg === 'tc2') el.innerHTML = `<div class="card"><h2>📘 Course assign</h2>${sel('teacher', 'መምህር', d.teachers.map(t => opt(t.id, t.name)).join('')) + sel('cc', 'ኮርስ', d.courses.map((c, i) => opt(i, c.program + ' · Sem ' + c.semNo + ' — ' + c.courseTitle)).join('')) + inp('academicYear', 'የትምህርት ዘመን') + inp('batch', 'ባች (የመግቢያ ዓመት)') + inp('section', 'ሴክሽን (ካለ)') + inp('periods', 'ክፍለጊዜ በሳምንት') + save}
+      ${table(['መምህር', 'ክፍል', 'ኮርስ', 'ክፍለጊዜ', ''], d.assign.map(a => ({ id: a.id, c: [name(a.teacher), a.class, a.course, a.periods] })), true)}</div>`;
+    if (pg === 'tc3') {
+      const D = ['ሰኞ', 'ማክሰኞ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ', 'እሁድ'], t = d.tt;
+      el.innerHTML = !t ? '<div class="card">ፈቃድ የለዎትም</div>' : `<div class="card"><h2>🗓 Period allotment</h2><p>${D.map((x, i) => `<label style="margin-right:10px"><input type="checkbox" data-day="${i}" ${t.set.days.includes(i) ? 'checked' : ''}> ${x}</label>`).join('')}</p>
+        ${inp('periods', 'በቀን ክፍለጊዜ') + inp('minutes', 'የአንድ ክፍለጊዜ ደቂቃ') + inp('start', 'መጀመሪያ ሰዓት')}${save}
+        ${t.left.length ? `<p>⚠ ያልተመደቡ፦ ${esc(t.left.join(', '))}</p>` : ''}${Object.keys(t.grid).sort().map(c => `<h3>${esc(c)} — ${new Set(Object.values(t.grid[c]).map(x => x.c)).size} ኮርስ</h3>` +
+        table(['ሰዓት'].concat(t.set.days.map(i => D[i])), t.times.map((tm, p) => ({ c: [tm].concat(t.set.days.map(i => { const x = t.grid[c][i + '-' + p]; return x ? x.c + ' (' + x.n + ')' : ''; })) })))).join('')}</div>`;
+      if (t) el.querySelectorAll('[data-k]').forEach(i => i.value = t.set[i.dataset.k]);
+    }
+    if (pg === 'tc4') {
+      const P = [['students', 'ተማሪዎች'], ['teachers', 'መምህራን'], ['assign', 'ኮርስ አሳይን'], ['periods', 'ክፍለጊዜ']], A = [['view', 'ማየት'], ['edit', 'ኢድት'], ['delete', 'ማጥፋት']];
+      el.innerHTML = !d.users.length ? '<div class="card">ለSuper Admin ብቻ (ወይም ሌላ ተጠቃሚ የለም)</div>' : `<div class="card"><h2>🔐 Page permissions</h2>${sel('username', 'ተጠቃሚ', d.users.map(x => opt(x.username, x.name)).join(''))}
+        <div class="tbwrap"><table class="tb"><tr><th>ገጽ</th>${A.map(a => `<th>${a[1]}</th>`).join('')}</tr>${P.map(p => `<tr><td>${p[1]}</td>${A.map(a => `<td>${p[0] === 'periods' && a[0] === 'delete' ? '' : `<input type="checkbox" value="${p[0]}.${a[0]}">`}</td>`).join('')}</tr>`).join('')}</table></div>${save} <button class="btn" data-reset>↩ ወደ መደበኛው መልስ</button></div>`;
+      const s = el.querySelector('select'), fill = () => { const x = d.users.find(y => y.username === s.value); el.querySelectorAll('[type=checkbox]').forEach(c => c.checked = !!(x.perms && x.perms.includes(c.value))); };
+      if (s) { s.onchange = fill; fill(); }
+    }
+    el.onclick = e => {
+      if (pg === 'tc3') {
+        if (e.target.closest('[data-save]')) { const data = { days: [...el.querySelectorAll('[data-day]:checked')].map(c => +c.dataset.day) }; el.querySelectorAll('[data-k]').forEach(i => data[i.dataset.k] = i.value); renderTc(pg, { action: 'tc_save', kind: 'tt', data }); }
+        return;
+      }
+      if (pg === 'tc4') {
+        const username = (el.querySelector('select') || {}).value;
+        if (e.target.closest('[data-save]')) renderTc(pg, { action: 'tc_save', kind: 'perm', data: { username, perms: [...el.querySelectorAll('input:checked')].map(c => c.value).join(',') } });
+        if (e.target.closest('[data-reset]')) renderTc(pg, { action: 'tc_del', kind: 'perm', id: username });
+        return;
+      }
+      const del = e.target.closest('[data-del]'), kind = pg === 'tc1' ? 'teacher' : 'assign';
+      if (del && confirm('ይጥፋ?')) renderTc(pg, { action: 'tc_del', kind, id: del.dataset.del });
+      if (e.target.closest('[data-save]')) {
+        const data = {}; el.querySelectorAll('[data-k]').forEach(i => data[i.dataset.k] = i.value);
+        if (kind === 'assign') { Object.assign(data, d.courses[data.cc]); data.periods = +data.periods; }
+        renderTc(pg, { action: 'tc_save', kind, data });
+      }
+    };
+  }
   function go(pg) {
+    if (/^tc\d$/.test(pg)) setTimeout(() => renderTc(pg));
     NAVSEQ++;
     document.querySelectorAll('.pg').forEach(e => e.classList.remove('on'));
     if ($('siteFoot')) $('siteFoot').classList.remove('hide');
@@ -2283,7 +2342,7 @@ $('suBody').innerHTML = `
   const RG = { tab: 'students', sheets: null, cd: null, ctype: 'degree', dobG: '', dobH: '', scale: [] };
   const RG_TABS = [['students', '👩‍🎓 Students <span class="arx">الطلاب</span>']];   // Courses moved to Records Setup
   const rgMsg = (ok, err) => (ok ? `<span class="rg-ok">${esc(ok)}</span>` : '') + (err ? `<span class="rg-err">${esc(err)}</span>` : '');
-  const TITLE_AR = { 'Registrar': 'المسجل', 'Department Head': 'رئيس القسم', 'Dean': 'العميد', 'Teacher': 'معلم', 'Data Entry': 'مدخل بيانات', 'Staff': 'موظف' };
+  const TITLE_AR = { 'Registrar': 'المسجل', 'Department Head': 'رئيس القسم', 'Dean': 'العميد', 'Teacher': 'معلم', 'Data Entry': 'مدخل بيانات', 'Cashier': 'أمين الصندوق', 'Staff': 'موظف' };
 
   function renderRegister(tab) {
     RG.tab = tab || RG.tab || 'students';
