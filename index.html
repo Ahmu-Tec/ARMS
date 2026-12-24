@@ -267,7 +267,7 @@
     const btn = (action !== 'log_event' && LAST_BTN && Date.now() - LAST_T < 30000 && document.body.contains(LAST_BTN)) ? LAST_BTN : null;
     if (btn) busyOn(btn);
     bar(1);
-    if (/^(save|save_bulk|student_add|student_add_many|student_update|sheet_save|sheet_save_many|sheet_delete|cfg_save|photo_save|courses_save|courses_reset|cert_save|ar_apply)$/.test(action)) LISTC = {};
+    if (/^(save|save_bulk|student_add|student_add_many|student_update|sheet_save|sheet_save_many|sheet_delete|homes_save|homes_register|batch_move|cfg_save|photo_save|courses_save|courses_reset|cert_save|ar_apply)$/.test(action)) LISTC = {};
     try {
       let res;
       if (IN_GAS) res = await gas('rpc', req);
@@ -1146,31 +1146,88 @@
   async function setSheets(body) {
     await loadPrograms();
     const all = await call('sheet_list');
+    const homes = await call('homes_get');
     const typeOpts = Object.keys(TYPE_LBL).map(k => `<option value="${k}">${TYPE_LBL[k]}</option>`).join('');
     const row = (n, v) => { v = v || {}; return `<div class="shrow" data-n="${n}"><div class="shn">${n}</div>
-        <div class="fld u"><label>Spreadsheet URL or ID <span class="arx">رابط الجدول أو معرّفه</span></label><input class="shId" value="${esc(v.id || '')}" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></div>
+        <div class="fld u"><label>Spreadsheet URL or ID <span class="arx">رابط الجدول أو معرّفه</span></label><input class="shId" value="${esc(v.fid || v.id || '')}" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></div>
         <div class="fld"><label>Name (blank = file name) <span class="arx">الاسم (فارغ = اسم الملف)</span></label><input class="shLabel" value="${esc(v.customLabel || '')}"></div>
         <div class="fld"><label>Group <span class="arx">المجموعة</span></label><select class="shGroup"><option value="current" ${v.group !== 'former' ? 'selected' : ''}>📗 Current · حالي</option><option value="former" ${v.group === 'former' ? 'selected' : ''}>🎓 Former · سابق</option></select></div>
         <div class="fld"><label>Type <span class="arx">النوع</span></label><select class="shType">${typeOpts.replace('value="' + (v.type || 'degree') + '"', 'value="' + (v.type || 'degree') + '" selected')}</select></div>
         <div class="fld"><label>Tab name <span class="arx">اسم الورقة</span></label><input class="shTab" value="${esc(v.sheetName || '')}" placeholder="All Year Grade"></div>
         ${n > 1 ? '<button type="button" class="sbtn dng shx" title="Remove · إزالة">✕</button>' : ''}</div>`; };
-    body.innerHTML = `<div class="card"><h2>📚 Registered spreadsheets <span class="arx">الجداول المسجّلة</span></h2>
-      <div class="tbwrap"><table class="tb"><thead><tr><th>Name (from file) <span class="arx">الاسم (من الملف)</span></th><th>Group <span class="arx">المجموعة</span></th><th>Type <span class="arx">النوع</span></th><th>ID</th><th></th></tr></thead><tbody>` +
-      (all.map(s => `<tr><td><b>${esc(s.label)}</b></td><td>${s.group === 'former' ? '🎓 Former · سابق' : '📗 Current · حالي'}</td><td>${esc(TYPE_LBL[s.type] || s.type)}</td><td style="font-family:monospace;font-size:11px">${esc(s.id.slice(0, 14))}…</td>
-        <td style="white-space:nowrap">${s.src === 'ui' ? `<button class="sbtn" data-sedit="${esc(s.id)}" type="button">✏</button> <button class="sbtn dng" data-sdel="${esc(s.id)}" type="button">🗑</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5">No spreadsheet yet · لا توجد جداول بعد</td></tr>') +
-      `</tbody></table></div></div>
+    const hmRows = homes.map((h, i) => `<div class="hmrow" data-ht="${esc(h.type)}" data-hg="${esc(h.group)}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#e2e8f0)">
+        <div class="fld" style="flex:1 1 320px;min-width:240px"><label>${esc(h.typeLabel)} · ${h.group === 'former' ? '🎓 Former · سابق' : '📗 Current · حالي'}</label><input class="hmId" value="${esc(h.fid)}" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></div>
+        <div class="hmInfo" style="flex:1 1 260px;font-size:13px;color:#64748b">${h.fid ? '' : '—'}</div></div>`).join('');
+    body.innerHTML = `<div class="card"><h2>🏠 Home files <span class="arx">ملفات الدفعات</span></h2>
+      <div class="note" style="margin-bottom:8px">One Google Sheets file for each program and group (Degree / Diploma Regular / Diploma Distance × Current / Former). Every batch is <b>one tab</b> of that file, named for example <b>2014 Entry</b>. Paste the file links, press <b>Save</b>, then <b>Check files</b>, tick the tabs and press <b>Register ticked tabs</b>.<br><span class="arx">ملف واحد لكل برنامج ومجموعة، وكل دفعة ورقة واحدة داخله (مثل 2014 Entry). الصق الروابط ثم احفظ، ثم افحص الملفات وسجّل الأوراق المحددة.</span></div>
+      ${hmRows}
+      <div class="rg-act"><button type="button" class="btn" id="hmSave">💾 Save · حفظ</button> <button type="button" class="sbtn" id="hmCheck">🔍 Check files &amp; list tabs · فحص الملفات</button> <button type="button" class="btn" id="hmReg">✔ Register ticked tabs · تسجيل الأوراق المحددة</button></div>
+      <div id="hmMsg" class="rg-m" style="min-height:20px;margin-top:8px"></div></div>
+      <div class="card"><h2>📚 Registered spreadsheets <span class="arx">الجداول المسجّلة</span></h2>
+      <div class="tbwrap"><table class="tb"><thead><tr><th></th><th>Name <span class="arx">الاسم</span></th><th>Group <span class="arx">المجموعة</span></th><th>Type <span class="arx">النوع</span></th><th>File / tab <span class="arx">الملف / الورقة</span></th><th></th></tr></thead><tbody>` +
+      (all.map(s => `<tr><td>${s.src === 'ui' ? `<input type="checkbox" class="mvc" value="${esc(s.id)}">` : ''}</td><td><b>${esc(s.label)}</b></td><td>${s.group === 'former' ? '🎓 Former · سابق' : '📗 Current · حالي'}</td><td>${esc(TYPE_LBL[s.type] || s.type)}</td><td style="font-family:monospace;font-size:11px">${esc((s.fid || s.id).slice(0, 10))}…${s.sheetName ? ' / ' + esc(s.sheetName) : ''}</td>
+        <td style="white-space:nowrap">${s.src === 'ui' ? `<button class="sbtn" data-sedit="${esc(s.id)}" type="button">✏</button> <button class="sbtn dng" data-sdel="${esc(s.id)}" type="button">🗑</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6">No spreadsheet yet · لا توجد جداول بعد</td></tr>') +
+      `</tbody></table></div>
+      <div class="rg-act" style="flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
+        <b>➡ Move ticked batches into the home files <span class="arx">نقل الدفعات المحددة إلى ملفاتها</span></b>
+        <select id="mvG"><option value="">Keep group · نفس المجموعة</option><option value="former">🎓 → Former (graduated) · سابق</option><option value="current">📗 → Current · حالي</option></select>
+        <label class="chk"><input type="checkbox" id="mvRm"> Delete the old tab afterwards (only if it is in a home file and the copy is identical) · حذف الورقة القديمة</label>
+        <label class="chk"><input type="checkbox" id="mvFz"> Convert to plain values (if formulas broke) · تحويل إلى قيم</label>
+        <button type="button" class="btn" id="mvGo">➡ Move · نقل</button></div>
+      <div id="mvLog" class="rg-m" style="min-height:20px;margin-top:8px"></div>
+      <div class="note" style="margin-top:8px">The copy keeps the tab, then photos, Records Setup, grade-entry batches, user access and history follow the batch. The old tab / file is <b>not</b> deleted unless you tick the box above.<br><span class="arx">تبقى الورقة القديمة كما هي ما لم تحدد خيار الحذف؛ والصور والإعدادات والصلاحيات تنتقل مع الدفعة.</span></div></div>
       <div class="card"><h2>➕ Add spreadsheet URL <span class="arx">إضافة رابط جدول</span></h2>
       <div id="shRows">${row(1)}</div>
       <div class="rg-act"><button type="button" class="sbtn" id="shAdd">➕ Add another spreadsheet <span class="arx">إضافة جدول آخر</span></button>
         <button type="button" class="btn" id="shSubmit">✔ Submit · إرسال</button></div>
       <div id="shErr" class="rg-m" style="min-height:20px;margin-top:8px"></div>
-      <div class="note" style="margin-top:12px">Add all your spreadsheets, then press <b>Submit</b> once. The spreadsheet must be shared with the account that deployed the web app. The name in the “Select admission year” list is the spreadsheet file name.<br>
+      <div class="note" style="margin-top:12px">Add all your spreadsheets, then press <b>Submit</b> once. The spreadsheet must be shared with the account that deployed the web app. The name in the “Select admission year” list is the tab name (or the file name when a spreadsheet has no tab name).<br>
         <span class="arx">أضف كل الجداول ثم اضغط إرسال مرة واحدة. يجب مشاركة الجدول مع الحساب الذي نشر التطبيق. الاسم في قائمة «اختر سنة القبول» هو اسم ملف الجدول.</span></div></div>`;
     const rows = () => body.querySelectorAll('.shrow');
     const renum = () => rows().forEach((r, i) => { r.dataset.n = i + 1; r.querySelector('.shn').textContent = i + 1; });
     body.onclick = async e => {
       const ed = e.target.closest('[data-sedit]'), dl = e.target.closest('[data-sdel]');
       try {
+        if (e.target.id === 'hmSave') {
+          const items = [...body.querySelectorAll('.hmrow')].map(r => ({ type: r.dataset.ht, group: r.dataset.hg, id: r.querySelector('.hmId').value }));
+          $('hmMsg').textContent = 'Saving… · جارٍ الحفظ…'; await call('homes_save', { items });
+          $('hmMsg').innerHTML = '<span class="rg-ok">✔ Saved · تم الحفظ</span>'; return;
+        }
+        if (e.target.id === 'hmCheck') {
+          $('hmMsg').textContent = 'Checking the files… · جارٍ فحص الملفات…';
+          const info = await call('homes_tabs');
+          info.forEach(h => {
+            const box = body.querySelector(`.hmrow[data-ht="${h.type}"][data-hg="${h.group}"] .hmInfo`); if (!box) return;
+            box.innerHTML = !h.fid ? '—' : h.error ? `<span class="rg-err">${esc(h.error)}</span>`
+              : `<b>${esc(h.name)}</b><div>` + h.tabs.map(x => `<label class="chk"><input type="checkbox" class="hmT" value="${esc(x.name)}" ${x.registered ? 'checked disabled' : (/^[_#~]/.test(x.name) || /^(notes?|readme|help|template|course|settings)$/i.test(x.name) ? '' : 'checked')}> ${esc(x.name)}${x.registered ? ' ✔' : ''}</label>`).join('') + '</div>';
+          });
+          $('hmMsg').textContent = ''; return;
+        }
+        if (e.target.id === 'hmReg') {
+          const items = [...body.querySelectorAll('.hmrow')].map(r => ({ type: r.dataset.ht, group: r.dataset.hg, tabs: [...r.querySelectorAll('.hmT:checked:not(:disabled)')].map(x => x.value) })).filter(x => x.tabs.length);
+          if (!items.length) { $('hmMsg').innerHTML = '<span class="rg-err">Press “Check files” first and tick the tabs · اضغط فحص الملفات ثم حدد الأوراق</span>'; return; }
+          $('hmMsg').textContent = 'Registering… · جارٍ التسجيل…';
+          const r = await call('homes_register', { items }); SHEETS_ALL = await call('sheets');
+          if (!r.errors.length) { renderSettings('sheets'); return; }
+          $('hmMsg').innerHTML = `<span class="rg-ok">✔ ${r.saved}</span><br>` + r.errors.map(x => `<span class="rg-err">${esc(x)}</span>`).join('<br>'); return;
+        }
+        if (e.target.id === 'mvGo') {
+          const ids = [...body.querySelectorAll('.mvc:checked')].map(x => x.value);
+          if (!ids.length) { $('mvLog').innerHTML = '<span class="rg-err">Tick the batches to move · حدد الدفعات المراد نقلها</span>'; return; }
+          if (!confirm('Move ' + ids.length + ' batch(es) into the home files? · نقل ' + ids.length + ' دفعة؟')) return;
+          const g = $('mvG').value, remove = $('mvRm').checked, freeze = $('mvFz').checked, log = [];
+          for (let i = 0; i < ids.length; i++) {
+            const s = all.find(x => x.id === ids[i]), nm = s ? s.label : ids[i];
+            $('mvLog').innerHTML = log.join('<br>') + (log.length ? '<br>' : '') + `⏳ ${i + 1}/${ids.length} · ${esc(nm)} … (may take a minute · قد يستغرق دقيقة)`;
+            try {
+              const r = await call('batch_move', { sid: ids[i], group: g, remove, freeze });
+              log.push(`<span class="rg-ok">✔ ${esc(nm)} → ${esc(r.tab)}${r.removed ? ' (old tab deleted)' : ''}</span>` + r.warnings.map(w => `<br><span class="rg-err">⚠ ${esc(w)}</span>`).join(''));
+            } catch (err) { log.push(`<span class="rg-err">✖ ${esc(nm)}: ${esc(err.message)}</span>`); }
+          }
+          SHEETS_ALL = await call('sheets');
+          $('mvLog').innerHTML = log.join('<br>') + '<br><button class="sbtn" id="mvDone" type="button">↻ Refresh the list · تحديث القائمة</button>'; return;
+        }
+        if (e.target.id === 'mvDone') { renderSettings('sheets'); return; }
         if (e.target.id === 'shAdd') { $('shRows').insertAdjacentHTML('beforeend', row(rows().length + 1)); body.querySelector('.shrow:last-child .shId').focus(); return; }
         if (e.target.closest('.shx')) { e.target.closest('.shrow').remove(); renum(); return; }
         if (ed) { const s = all.find(x => x.id === ed.dataset.sedit); $('shRows').innerHTML = row(1, s); window.scrollTo(0, document.body.scrollHeight); return; }
